@@ -1,0 +1,74 @@
+import pytest
+from fastapi.testclient import TestClient
+
+from conftest import FakeClaude, FakeEmbedder
+from rag.api import create_app
+from rag.chunking import Chunk
+from rag.generate import Generator
+from rag.pipeline import RAG
+from rag.store import MemoryStore
+
+
+def build_rag(claude: FakeClaude) -> RAG:
+    emb = FakeEmbedder()
+    chunks = [Chunk(f"doc{i}", 0, 0, 10, 0, 5, f"T{i}", f"https://x/{i}/", f"c{i}", [f"a{i}"]) for i in range(6)]
+    store = MemoryStore()
+    store.upsert_strategy("s", chunks, emb.embed_passages([c.embed_text for c in chunks]))
+    return RAG(emb, store, Generator(claude, "claude-haiku-5-5", "low"), strategy="s", k=3)
+
+
+@pytest.fixture
+def client():
+    return TestClient(create_app(lambda: build_rag(FakeClaude())))
+
+
+def test_health(client):
+    assert client.get("/health").json() == {"status": "ok"}
+
+
+def test_ask_returns_answer_sources_cost_and_timings(client):
+    r = client.post("/ask", json={"question": "What is c1?"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["answer"] == "FastAPI uses type hints [1]."
+    assert len(body["sources"]) == 3
+    assert body["cost_usd"] > 0
+    assert set(body["timings_ms"]) == {"embed", "search", "generate", "total"}
+
+
+def test_ask_accepts_k(client):
+    assert len(client.post("/ask", json={"question": "q", "k": 2}).json()["sources"]) == 2
+
+
+@pytest.mark.parametrize("payload", [{"question": ""}, {"question": "   "}, {}, {"question": "q", "k": 0},
+                                     {"question": "q", "k": 51}])
+def test_ask_rejects_invalid_input(client, payload):
+    assert client.post("/ask", json=payload).status_code == 422
+
+
+def test_generation_error_maps_to_502():
+    c = TestClient(create_app(lambda: build_rag(FakeClaude(stop_reason="max_tokens"))))
+    r = c.post("/ask", json={"question": "q"})
+    assert r.status_code == 502
+    assert "max_tokens" in r.json()["detail"]
+
+
+def test_index_page_is_served(client):
+    r = client.get("/")
+    assert r.status_code == 200
+    assert "text/html" in r.headers["content-type"]
+    assert "<form" in r.text and "/ask" in r.text
+
+
+def test_rag_is_built_once_and_lazily():
+    built = []
+
+    def factory():
+        built.append(1)
+        return build_rag(FakeClaude())
+
+    c = TestClient(create_app(factory))
+    assert built == []
+    c.post("/ask", json={"question": "a"})
+    c.post("/ask", json={"question": "b"})
+    assert built == [1]

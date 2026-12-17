@@ -2,17 +2,45 @@
 
 A retrieval-augmented assistant that answers questions about **FastAPI** using its official documentation, built to be **measured**: a hand-written evaluation set, a comparison of retrieval strategies (chunking, hybrid search, reranking), a failure analysis, and cost/latency per query.
 
-> Status: **Step 1 — corpus ready.** Retrieval, generation and evaluation come next.
+> Status: **Step 2 — baseline RAG built and unit-tested** (88 tests). Evaluation comes next.
 
 ## Roadmap
 
 - [x] **1. Corpus** — pinned, cleaned, citable FastAPI docs
-- [ ] 2. Baseline RAG (chunking → embeddings → pgvector → LLM → FastAPI endpoint)
+- [x] **2. Baseline RAG** — chunking → local embeddings → pgvector → Claude → FastAPI + web page
 - [ ] 3. Evaluation set (50–100 questions with expected answer + source `doc_id#anchor`)
 - [ ] 4. Baseline metrics (Recall@k, MRR, answer correctness, faithfulness)
 - [ ] 5. Strategy comparison table (chunking, hybrid BM25 + vectors, reranking)
 - [ ] 6. "When it fails and why"
 - [ ] 7. Cost and latency per query
+
+## Architecture (baseline)
+
+```
+question ─► bge-small-en-v1.5 (local, CPU) ─► pgvector exact cosine top-k ─► Claude Haiku 5.5 ─► answer + [n] citations
+                                                                                            └─► cost (USD) + latency per stage, logged
+```
+
+| Piece | Choice | Why |
+|---|---|---|
+| Chunking `fixed-384` | 384-token windows, 64 overlap, **measured with the embedding model's own tokenizer**; page title prepended | bge truncates silently at 512 tokens; measuring with another tokenizer would cut code-heavy chunks |
+| Embeddings | `BAAI/bge-small-en-v1.5` via fastembed (384-d), query instruction prefix | free, local, reproducible |
+| Vector store | Postgres + pgvector, **exact** search (no ANN index) | ~900 rows: exact is milliseconds and never drops neighbours, so strategy comparisons stay unbiased |
+| Generation | `claude-haiku-5-5`, effort `low`, answer only from context, cite `[n]`, else "I don't know" | cheap and fast baseline; model is configurable |
+| Metrics | tokens → USD (`rag/pricing.py`), ms for embed / search / generate | every query appended to `data/logs/queries.jsonl` |
+
+Each chunk keeps `doc_id`, exact `char_start/char_end` and the section `anchors` it covers, so retrieval can be scored against `doc_id#anchor` gold labels whatever the chunking strategy.
+
+## Tests
+
+Tests come first in this project: the corpus builder has tests checked against deliberate mutations of the code (they caught YAML front matter leaking into two pages), and every module of the RAG was written test-first.
+
+```bash
+pytest                 # unit tests: no network, DB or model (default)
+pytest -m slow         # loads the embedding model
+pytest -m db           # needs the database (docker compose up -d); skipped with the reason otherwise
+pytest -m api          # calls the real Claude API (needs credentials)
+```
 
 ## Corpus
 
@@ -39,16 +67,26 @@ A retrieval-augmented assistant that answers questions about **FastAPI** using i
 - `data/processed/sections.jsonl`: `{doc_id, anchor, heading, heading_path, level, char_start, char_end}`
 - `data/processed/stats.json`: the statistics above
 
-## Reproduce
+## Run it
 
 ```bash
 python -m venv .venv
 .venv/Scripts/activate        # Windows; use .venv/bin/activate on macOS/Linux
-pip install -e .
+pip install -e ".[dev]"
+cp .env.example .env
+
+# corpus (already committed in data/processed; only needed to rebuild it)
 python scripts/download_corpus.py   # ~18 MB tarball, extracts docs + examples
 python scripts/build_corpus.py
 python scripts/corpus_stats.py
+
+# index and serve
+docker compose up -d                # Postgres + pgvector on localhost:5433
+python scripts/index.py --strategy fixed-384
+uvicorn rag.api:app                 # open http://127.0.0.1:8000
 ```
+
+Claude credentials: `ant auth login` (browser sign-in to a Claude Console account), or set `ANTHROPIC_API_KEY` in `.env`.
 
 ## Attribution
 

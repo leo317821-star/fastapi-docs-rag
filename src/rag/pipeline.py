@@ -1,0 +1,69 @@
+"""The RAG pipeline: embed the question, retrieve, generate, and measure cost and latency."""
+
+from __future__ import annotations
+
+import json
+import time
+from dataclasses import asdict
+from datetime import datetime, timezone
+from pathlib import Path
+
+from rag.generate import Generator
+from rag.pricing import cost_usd
+from rag.store import Hit
+
+
+def _ms(seconds: float) -> float:
+    return round(seconds * 1000, 1)
+
+
+class RAG:
+    def __init__(self, embedder, store, generator: Generator, strategy: str, k: int = 5,
+                 log_path: Path | None = None):
+        self.embedder = embedder
+        self.store = store
+        self.generator = generator
+        self.strategy = strategy
+        self.k = k
+        self.log_path = log_path
+
+    def retrieve(self, question: str, k: int | None = None) -> list[Hit]:
+        return self.store.search(self.embedder.embed_query(question), self.strategy, k or self.k)
+
+    def answer(self, question: str, k: int | None = None) -> dict:
+        if not question or not question.strip():
+            raise ValueError("question must not be empty")
+        k = k or self.k
+        t0 = time.perf_counter()
+        qvec = self.embedder.embed_query(question)
+        t1 = time.perf_counter()
+        hits = self.store.search(qvec, self.strategy, k)
+        t2 = time.perf_counter()
+        gen = self.generator.generate(question, hits)
+        t3 = time.perf_counter()
+
+        result = {
+            "answer": gen.text,
+            "sources": [{"n": i, "doc_id": h.chunk.doc_id, "title": h.chunk.title, "url": h.chunk.url,
+                         "anchors": list(h.chunk.anchors), "score": round(h.score, 4),
+                         "char_start": h.chunk.char_start, "char_end": h.chunk.char_end}
+                        for i, h in enumerate(hits, 1)],
+            "usage": asdict(gen.usage),
+            "cost_usd": cost_usd(self.generator.model, gen.usage),
+            "timings_ms": {"embed": _ms(t1 - t0), "search": _ms(t2 - t1),
+                           "generate": _ms(t3 - t2), "total": _ms(t3 - t0)},
+            "model": self.generator.model,
+            "effort": self.generator.effort,
+            "strategy": self.strategy,
+            "k": k,
+        }
+        self._log(question, result)
+        return result
+
+    def _log(self, question: str, result: dict) -> None:
+        if self.log_path is None:
+            return
+        self.log_path.parent.mkdir(parents=True, exist_ok=True)
+        record = {"ts": datetime.now(timezone.utc).isoformat(), "question": question, **result}
+        with open(self.log_path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(record, ensure_ascii=False) + "\n")

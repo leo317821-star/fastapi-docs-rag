@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FastAPI Docs RAG</title>
+<style>
+  :root { --ink: #1b1f23; --muted: #5c6670; --line: #d8dde2; --accent: #0b7a6f; --bg: #fafaf8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 20px 80px; }
+  h1 { font-size: 1.35rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 24px; font-size: .95rem; }
+  form { display: flex; gap: 8px; }
+  input { flex: 1; padding: 10px 12px; font: inherit; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button { padding: 10px 16px; font: inherit; border: 0; border-radius: 6px; background: var(--accent); color: #fff; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: wait; }
+  #answer { margin-top: 28px; white-space: pre-wrap; }
+  #answer:empty { display: none; }
+  .error { color: #b42318; }
+  .meta { margin-top: 16px; color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
+  ol { padding-left: 1.4em; font-size: .92rem; }
+  li { margin: 4px 0; }
+  a { color: var(--accent); }
+  .score { color: var(--muted); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<main>
+  <h1>FastAPI Docs RAG</h1>
+  <p class="sub">Answers grounded in the official FastAPI documentation, with sources, cost and latency.</p>
+  <form id="ask">
+    <input id="q" name="question" placeholder="How do I declare an optional query parameter?" required autocomplete="off">
+    <button id="go" type="submit">Ask</button>
+  </form>
+  <div id="answer" aria-live="polite"></div>
+  <ol id="sources"></ol>
+  <div id="meta" class="meta"></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+$("ask").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const question = $("q").value.trim();
+  if (!question) return;
+  $("go").disabled = true; $("go").textContent = "Thinking…";
+  $("answer").textContent = ""; $("answer").className = ""; $("sources").innerHTML = ""; $("meta").textContent = "";
+  try {
+    const res = await fetch("/ask", { method: "POST", headers: { "Content-Type": "application/json" },
+                                      body: JSON.stringify({ question }) });
+    const body = await res.json();
+    if (!res.ok) throw new Error(typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail));
+    $("answer").textContent = body.answer;
+    for (const s of body.sources) {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = s.url + (s.anchors[0] ? "#" + s.anchors[0] : "");
+      a.textContent = s.title + (s.anchors[0] ? " › " + s.anchors[0] : "");
+      a.target = "_blank"; a.rel = "noopener";
+      const sc = document.createElement("span");
+      sc.className = "score"; sc.textContent = "  " + s.score.toFixed(3);
+      li.append(a, sc); $("sources").append(li);
+    }
+    const t = body.timings_ms;
+    $("meta").textContent = `${body.model} · effort ${body.effort} · ${body.usage.input_tokens} in / ${body.usage.output_tokens} out tokens · $${body.cost_usd.toFixed(5)} · ${t.total} ms (embed ${t.embed}, search ${t.search}, generate ${t.generate})`;
+  } catch (err) {
+    $("answer").textContent = "Error: " + err.message; $("answer").className = "error";
+  } finally {
+    $("go").disabled = false; $("go").textContent = "Ask";
+  }
+});
+</script>
+</body>
+</html>
