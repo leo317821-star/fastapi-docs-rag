@@ -67,7 +67,7 @@ class Generator:
             detail = getattr(response, "stop_details", None)
             raise GenerationError(f"generation stopped with {response.stop_reason}"
                                   + (f": {detail}" if detail else ""))
-        text = "".join(b.text for b in response.content if b.type == "text").strip()
+        text = "\n\n".join(b.text.strip() for b in response.content if b.type == "text").strip()
         if not text:
             raise GenerationError(f"no text in response (stop_reason={response.stop_reason})")
         return Generation(text=text, usage=Usage.from_sdk(response.usage),

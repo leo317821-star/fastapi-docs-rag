@@ -61,8 +61,12 @@ class PgStore:
         from pgvector.psycopg import register_vector
 
         self._conn = psycopg.connect(dsn, autocommit=True, connect_timeout=3)
-        self._conn.execute("CREATE EXTENSION IF NOT EXISTS vector")
-        register_vector(self._conn)
+        try:
+            self._conn.execute("CREATE EXTENSION IF NOT EXISTS vector")
+            register_vector(self._conn)
+        except Exception:
+            self._conn.close()
+            raise
 
     def ensure_schema(self) -> None:
         self._conn.execute(f"""

@@ -29,6 +29,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--strategy", default=settings.strategy, choices=sorted(STRATEGIES))
     args = ap.parse_args()
+    if args.strategy not in STRATEGIES:  # argparse does not check a default taken from .env
+        ap.error(f"unknown strategy {args.strategy!r} (RAG_STRATEGY?); choose from {sorted(STRATEGIES)}")
 
     t0 = time.perf_counter()
     docs, sections = load_corpus()
@@ -49,7 +51,8 @@ def main() -> None:
     store.close()
     t3 = time.perf_counter()
 
-    assert n == len(chunks), f"stored {n} rows but produced {len(chunks)} chunks"
+    if n != len(chunks):
+        raise SystemExit(f"stored {n} rows but produced {len(chunks)} chunks")
     print(f"strategy={args.strategy} docs={len(docs)} chunks={n} "
           f"tokens/chunk mean={sum(lengths) / len(lengths):.0f} max={max(lengths)}")
     print(f"time: chunk {t1 - t0:.1f}s, embed {t2 - t1:.1f}s, store {t3 - t2:.1f}s")

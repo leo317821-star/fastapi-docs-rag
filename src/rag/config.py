@@ -3,24 +3,52 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Mapping
 
 from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[2]
-load_dotenv(ROOT / ".env")
+EFFORTS = ("low", "medium", "high", "xhigh", "max")
 
 
 @dataclass(frozen=True)
 class Settings:
-    database_url: str = os.getenv("DATABASE_URL", "postgresql://rag:rag@localhost:5433/rag")
-    model: str = os.getenv("RAG_MODEL", "claude-haiku-5-5")
-    effort: str = os.getenv("RAG_EFFORT", "low")
-    strategy: str = os.getenv("RAG_STRATEGY", "fixed-384")
-    top_k: int = int(os.getenv("RAG_TOP_K", "5"))
-    log_path: Path = ROOT / "data" / "logs" / "queries.jsonl"
-    processed_dir: Path = ROOT / "data" / "processed"
+    database_url: str = "postgresql://rag:rag@localhost:5433/rag"
+    model: str = "claude-haiku-5-5"
+    effort: str = "low"
+    strategy: str = "fixed-384"
+    top_k: int = 5
+    log_path: Path = field(default=ROOT / "data" / "logs" / "queries.jsonl")
+    processed_dir: Path = field(default=ROOT / "data" / "processed")
 
 
-settings = Settings()
+def load_settings(env: Mapping[str, str]) -> Settings:
+    """Build settings from an environment mapping; blank values count as unset."""
+    defaults = Settings()
+
+    def get(name: str, default: str) -> str:
+        value = (env.get(name) or "").strip()
+        return value or default
+
+    try:
+        top_k = int(get("RAG_TOP_K", str(defaults.top_k)))
+    except ValueError:
+        raise ValueError(f"RAG_TOP_K must be an integer, got {env.get('RAG_TOP_K')!r}") from None
+    if top_k < 1:
+        raise ValueError(f"RAG_TOP_K must be >= 1, got {top_k}")
+    effort = get("RAG_EFFORT", defaults.effort)
+    if effort not in EFFORTS:
+        raise ValueError(f"RAG_EFFORT must be one of {EFFORTS}, got {effort!r}")
+    return Settings(
+        database_url=get("DATABASE_URL", defaults.database_url),
+        model=get("RAG_MODEL", defaults.model),
+        effort=effort,
+        strategy=get("RAG_STRATEGY", defaults.strategy),
+        top_k=top_k,
+    )
+
+
+load_dotenv(ROOT / ".env")
+settings = load_settings(os.environ)

@@ -49,8 +49,14 @@ $("ask").addEventListener("submit", async (e) => {
   try {
     const res = await fetch("/ask", { method: "POST", headers: { "Content-Type": "application/json" },
                                       body: JSON.stringify({ question }) });
-    const body = await res.json();
-    if (!res.ok) throw new Error(typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail));
+    const raw = await res.text();
+    let body = null;
+    try { body = JSON.parse(raw); } catch { /* non-JSON error page */ }
+    if (!res.ok || !body) {
+      const detail = body && body.detail;
+      throw new Error(`HTTP ${res.status}: ` + (typeof detail === "string" ? detail
+                      : detail ? JSON.stringify(detail) : raw.slice(0, 200)));
+    }
     $("answer").textContent = body.answer;
     for (const s of body.sources) {
       const li = document.createElement("li");

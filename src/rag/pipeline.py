@@ -9,8 +9,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from rag.generate import Generator
-from rag.pricing import cost_usd
+from rag.pricing import PRICES, cost_usd
 from rag.store import Hit
+
+
+class RetrievalError(RuntimeError):
+    """Nothing to retrieve: the strategy is not indexed."""
 
 
 def _ms(seconds: float) -> float:
@@ -20,6 +24,8 @@ def _ms(seconds: float) -> float:
 class RAG:
     def __init__(self, embedder, store, generator: Generator, strategy: str, k: int = 5,
                  log_path: Path | None = None):
+        if generator.model not in PRICES:  # fail before any paid call, not after it
+            raise ValueError(f"no price for model {generator.model!r}; add it to rag.pricing.PRICES")
         self.embedder = embedder
         self.store = store
         self.generator = generator
@@ -39,6 +45,9 @@ class RAG:
         t1 = time.perf_counter()
         hits = self.store.search(qvec, self.strategy, k)
         t2 = time.perf_counter()
+        if not hits:  # don't pay for an answer from an empty context
+            raise RetrievalError(f"strategy {self.strategy!r} is not indexed: "
+                                 f"run python scripts/index.py --strategy {self.strategy}")
         gen = self.generator.generate(question, hits)
         t3 = time.perf_counter()
 

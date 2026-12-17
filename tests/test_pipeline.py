@@ -69,3 +69,20 @@ def test_retrieve_only_does_not_call_the_llm(rag, fake_claude):
 def test_empty_question_rejected(rag):
     with pytest.raises(ValueError):
         rag.answer("   ")
+
+
+def test_unpriced_model_rejected_at_construction(fake_embedder, fake_claude):
+    gen = Generator(fake_claude, model="claude-unpriced-9", effort="low")
+    with pytest.raises(ValueError, match="no price"):
+        RAG(fake_embedder, MemoryStore(), gen, strategy=STRATEGY)
+    assert fake_claude.messages.calls == []
+
+
+def test_empty_index_raises_before_calling_the_llm(fake_embedder, fake_claude):
+    from rag.pipeline import RetrievalError
+
+    gen = Generator(fake_claude, model="claude-haiku-5-5", effort="low")
+    rag = RAG(fake_embedder, MemoryStore(), gen, strategy="not-indexed")
+    with pytest.raises(RetrievalError, match="not-indexed"):
+        rag.answer("anything?")
+    assert fake_claude.messages.calls == []

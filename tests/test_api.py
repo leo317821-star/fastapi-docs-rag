@@ -84,3 +84,26 @@ def test_rag_is_built_once_and_lazily():
     c.post("/ask", json={"question": "a"})
     c.post("/ask", json={"question": "b"})
     assert built == [1]
+
+
+def test_empty_index_maps_to_503():
+    emb = FakeEmbedder()
+    rag = RAG(emb, MemoryStore(), Generator(FakeClaude(), "claude-haiku-5-5", "low"), strategy="none")
+    r = TestClient(create_app(lambda: rag)).post("/ask", json={"question": "q"})
+    assert r.status_code == 503
+    assert "index.py" in r.json()["detail"]
+
+
+def test_startup_failure_maps_to_503_and_retries():
+    calls = []
+
+    def broken():
+        calls.append(1)
+        raise ConnectionError("database not reachable")
+
+    c = TestClient(create_app(broken))
+    r = c.post("/ask", json={"question": "q"})
+    assert r.status_code == 503
+    assert "database not reachable" in r.json()["detail"]
+    c.post("/ask", json={"question": "q"})
+    assert len(calls) == 2  # not cached: the next request tries again

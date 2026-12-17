@@ -15,7 +15,7 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field, StringConstraints
 
 from rag.generate import GenerationError, MissingCredentialsError
-from rag.pipeline import RAG
+from rag.pipeline import RAG, RetrievalError
 
 STATIC = Path(__file__).parent / "static"
 
@@ -44,7 +44,10 @@ def create_app(rag_factory: Callable[[], RAG] = default_rag) -> FastAPI:
     def get_rag() -> RAG:  # built on first use: loading the model and DB is slow
         with lock:
             if "rag" not in state:
-                state["rag"] = rag_factory()
+                try:
+                    state["rag"] = rag_factory()
+                except Exception as e:  # e.g. database down; not cached, so the next request retries
+                    raise HTTPException(status_code=503, detail=f"service not ready: {e}") from e
         return state["rag"]
 
     @app.get("/health")
@@ -55,7 +58,7 @@ def create_app(rag_factory: Callable[[], RAG] = default_rag) -> FastAPI:
     def ask(req: AskRequest) -> dict:
         try:
             return get_rag().answer(req.question, k=req.k)
-        except MissingCredentialsError as e:
+        except (MissingCredentialsError, RetrievalError) as e:
             raise HTTPException(status_code=503, detail=str(e)) from e
         except GenerationError as e:
             raise HTTPException(status_code=502, detail=str(e)) from e

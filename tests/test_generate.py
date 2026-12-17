@@ -74,6 +74,16 @@ def test_missing_credentials_raise_clear_error():
         Generator(NoAuthClient(), model="claude-haiku-5-5", effort="low").generate("q?", hits())
 
 
+def test_multiple_text_blocks_are_separated():
+    from types import SimpleNamespace
+
+    client = FakeClaude()
+    client.messages.response.content = [SimpleNamespace(type="text", text="Use Query. "),
+                                        SimpleNamespace(type="text", text="Example:")]
+    g = Generator(client, model="claude-haiku-5-5", effort="low").generate("q?", hits())
+    assert g.text == "Use Query.\n\nExample:"
+
+
 @pytest.mark.api
 def test_real_claude_answers_with_a_citation():
     import anthropic
