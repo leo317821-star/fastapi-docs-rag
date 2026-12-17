@@ -93,7 +93,7 @@ def run_eval(items: list[dict], rag, judge: Judge, *, out_path: Path, k: int, ra
     done = load_records(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     todo = [it for it in items if it["id"] not in done or done[it["id"]].get("error")]
-    with open(out_path, "a", encoding="utf-8") as f:
+    with open(out_path, "a", encoding="utf-8", newline="\n") as f:
         for it in todo:
             rec = evaluate_item(it, rag, judge, k=k, ranges=ranges, own_texts=own_texts, ks=ks)
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")

@@ -125,7 +125,7 @@ def main() -> None:
                    "finished": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     s["cost_usd"] = {part: round(sum(r["cost_usd"].get(part, 0.0) for r in records), 4)
                      for part in ("generate", "judge")}
-    out.with_suffix(".summary.json").write_text(json.dumps(s, indent=1), encoding="utf-8")
+    out.with_suffix(".summary.json").write_text(json.dumps(s, indent=1), encoding="utf-8", newline="\n")
     print_summary(s, KS)
     print(f"\ncost: generate ${s['cost_usd']['generate']:.4f} · judge ${s['cost_usd']['judge']:.4f}")
     print(f"wrote {out} and {out.with_suffix('.summary.json').name}")

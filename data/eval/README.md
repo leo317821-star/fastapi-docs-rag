@@ -23,7 +23,7 @@ Unanswerable items have no gold or evidence. Their expected answer is the system
 
 ### Gold and retrieval hits
 
-A question is **fully retrieved** when every requirement has at least one of its alternative sections among the retrieved chunks. Requirement recall is the fraction of requirements satisfied. A chunk counts for a section when the chunk carries that section's anchor.
+A question is **fully retrieved** when every requirement has at least one of its alternative sections among the retrieved chunks. Requirement recall is the fraction of requirements satisfied. A chunk counts for a section when it overlaps the section's own text by at least 25% of the smaller of the two (section or chunk). This uses character offsets only, so every chunking strategy is scored the same way. The chunks' own anchor labels are not used: they drop sections shorter than 20% of a chunk, which left 2 gold requirements (q044, q065) impossible to retrieve. With the overlap rule every requirement is reachable, and every chunk containing an evidence quote counts as a hit.
 
 Example: `[["a#x", "b#y"], ["c#z"]]` needs (`a#x` or `b#y`) and `c#z`. Multi-section items always have two or more requirements. Alternatives are listed where the docs repeat the same content on several pages, so a correct retrieval is not scored as a miss.
 

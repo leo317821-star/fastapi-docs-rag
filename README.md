@@ -2,14 +2,14 @@
 
 A retrieval-augmented assistant that answers questions about **FastAPI** using its official documentation, built to be **measured**: a hand-written evaluation set, a comparison of retrieval strategies (chunking, hybrid search, reranking), a failure analysis, and cost/latency per query.
 
-> Status: **Step 3 done** — 100 evaluation questions, validated against the frozen corpus and approved by a human reviewer. Next: step 4, baseline metrics.
+> Status: **Step 4 done** — baseline measured on the 100-question set: 84% of answerable questions fully retrieved in the top 5, 82% of key facts in the answers, 12/12 unanswerable questions refused. Next: step 5, strategy comparison.
 
 ## Roadmap
 
 - [x] **1. Corpus** — pinned, cleaned, citable FastAPI docs
 - [x] **2. Baseline RAG** — chunking → local embeddings → pgvector → Claude → FastAPI + web page
 - [x] **3. Evaluation set** — 100 questions with expected answer, key facts and gold `doc_id#anchor` sources ([data/eval](data/eval/README.md))
-- [ ] 4. Baseline metrics (Recall@k, MRR, answer correctness, faithfulness)
+- [x] **4. Baseline metrics** — Recall@k, MRR, answer correctness, faithfulness ([results](#baseline-results))
 - [ ] 5. Strategy comparison table (chunking, hybrid BM25 + vectors, reranking)
 - [ ] 6. "When it fails and why"
 - [ ] 7. Cost and latency per query
@@ -30,6 +30,38 @@ question ─► bge-small-en-v1.5 (local, CPU) ─► pgvector exact cosine top-
 | Metrics | tokens → USD (`rag/pricing.py`), ms for embed / search / generate | every query appended to `data/logs/queries.jsonl` |
 
 Each chunk keeps `doc_id`, exact `char_start/char_end` and the section `anchors` it covers, so retrieval can be scored against `doc_id#anchor` gold labels whatever the chunking strategy.
+
+## Baseline results
+
+`fixed-384`, k=5, `claude-haiku-5-5` (effort `low`), on all 100 questions. Brackets are 95% bootstrap intervals; with 88 answerable questions, differences of a few points are noise.
+
+**Retrieval** (88 answerable questions; free to compute, no API calls)
+
+| k | Fully retrieved | Requirement recall | Evidence in context |
+|---|---|---|---|
+| 1 | 47.7% [37.5, 58.0] | 54.1% | 41.9% |
+| 3 | 70.5% [60.2, 79.5] | 77.0% | 59.9% |
+| **5** | **84.1% [76.1, 90.9]** | **87.8%** | **73.3%** |
+| 10 | 93.2% [87.5, 97.7] | 94.5% | 83.3% |
+| 20 | 93.2% [87.5, 97.7] | 94.5% | 90.0% |
+
+MRR 0.742. *Fully retrieved*: every part of the answer has a matching section in the top k. *Evidence in context*: the literal quote that answers it is inside a retrieved chunk. The 11-point gap at k=5 is the step-2 JWT failure at scale: the right section, but not the passage with the answer. At k=5, fully retrieved by category: factual 38/38, how-to 21/25, multi-section 9/15, vague 6/10.
+
+**Answers**
+
+| | |
+|---|---|
+| Unanswerable → "I don't know" | 12/12 |
+| Answerable → wrongly "I don't know" | 4/88 (q056, q058, q070, q095) |
+| Key facts stated (judge) | 82.0% [74.8, 88.1] |
+| No unsupported claims (judge) | 86.9% [79.7, 92.9] of 84 answers |
+| Citations present and in range | 84/84 |
+
+Cost of the run: $0.043 generation + $0.057 judge.
+
+**The judge** is `claude-haiku-5-5` (effort `high`) with a JSON-schema output: it marks each key fact present or missing and lists claims the retrieved passages don't support. Its prompt was fixed twice on a 5-question smoke run, where it flagged supported paraphrases and remarks about the context as unsupported. A person then checked 15 verdicts from the full run, chosen to over-represent failures (6 unfaithful, 5 partially correct, 2 zero, 2 perfect), and agreed with all 15 (`data/eval/runs/judge-check.md`). This is a small sample, so the judge numbers carry more uncertainty than their intervals show.
+
+Run it: `python scripts/evaluate.py --retrieval-only` (free), `python scripts/evaluate.py` (about $0.10). Per-item records are in `data/eval/runs/`. The run was made with the code committed as `9c31397`; its summary records the previous commit, because the code was not yet committed when it ran.
 
 ## Baseline smoke test
 
