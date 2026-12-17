@@ -8,6 +8,7 @@ are never split, and `content == doc.text[char_start:char_end]` always holds.
 
 from __future__ import annotations
 
+from bisect import bisect_left
 from dataclasses import dataclass, field
 
 from tokenizers import Tokenizer
@@ -90,17 +91,74 @@ def chunk_doc(doc: dict, sections: list[dict], tok: Tokenizer, size: int, overla
     return chunks
 
 
+def chunk_doc_sections(doc: dict, sections: list[dict], tok: Tokenizer, size: int,
+                       overlap: int) -> list[Chunk]:
+    """Pack consecutive sections (own text, heading to first sub-heading) into chunks of
+    at most `size` tokens, breaking only at section boundaries. A section longer than
+    `size` gets its own sliding windows of `size` tokens with `overlap`."""
+    if not 0 <= overlap < size:
+        raise ValueError(f"overlap must be in [0, size): got size={size}, overlap={overlap}")
+    text = doc["text"]
+    offsets = tok.encode(text, add_special_tokens=False).offsets
+    n = len(offsets)
+    owned = _own_ranges([s for s in sections if s["doc_id"] == doc["doc_id"]])
+    bounds = sorted({0, len(text)} | {s for _, s, _ in owned if 0 < s < len(text)})
+    tok_starts = [o[0] for o in offsets]
+
+    def tok_at(char: int) -> int:  # index of the first token starting at or after char
+        return bisect_left(tok_starts, char)
+
+    def char_at(t: int) -> int:
+        return len(text) if t >= n else offsets[t][0]
+
+    spans: list[tuple[int, int, int, int]] = []  # (char_start, char_end, tok_start, tok_end)
+    pack: list[int] | None = None  # [char_start, char_end, tok_start, tok_end]
+    for cs, ce in zip(bounds, bounds[1:]):
+        ts, te = tok_at(cs), tok_at(ce) if ce < len(text) else n
+        if te - ts > size:  # long section: flush the pack, then window the section
+            if pack:
+                spans.append(tuple(pack))
+                pack = None
+            start = ts
+            while True:
+                end = min(start + size, te)
+                spans.append((cs if start == ts else char_at(start), ce if end >= te else char_at(end),
+                              start, end))
+                if end >= te:
+                    break
+                start += size - overlap
+        elif pack and te - pack[2] <= size:
+            pack[1], pack[3] = ce, te
+        else:
+            if pack:
+                spans.append(tuple(pack))
+            pack = [cs, ce, ts, te]
+    if pack:
+        spans.append(tuple(pack))
+
+    return [Chunk(doc_id=doc["doc_id"], chunk_index=i, char_start=cs, char_end=ce,
+                  token_start=ts, token_end=te, title=doc["title"], url=doc["url"],
+                  content=text[cs:ce], anchors=_anchors_for(cs, ce, owned))
+            for i, (cs, ce, ts, te) in enumerate(spans)]
+
+
+CHUNKERS = {"fixed": chunk_doc, "section": chunk_doc_sections}
+
+
 def chunk_corpus(docs: list[dict], sections: list[dict], tok: Tokenizer,
-                 size: int, overlap: int) -> list[Chunk]:
+                 size: int, overlap: int, kind: str = "fixed") -> list[Chunk]:
+    chunker = CHUNKERS[kind]
     by_doc: dict[str, list[dict]] = {}
     for s in sections:
         by_doc.setdefault(s["doc_id"], []).append(s)
     out: list[Chunk] = []
     for d in docs:
-        out.extend(chunk_doc(d, by_doc.get(d["doc_id"], []), tok, size, overlap))
+        out.extend(chunker(d, by_doc.get(d["doc_id"], []), tok, size, overlap))
     return out
 
 
 STRATEGIES = {
-    "fixed-384": {"size": 384, "overlap": 64},
+    "fixed-384": {"kind": "fixed", "size": 384, "overlap": 64},
+    "fixed-256": {"kind": "fixed", "size": 256, "overlap": 48},
+    "section-384": {"kind": "section", "size": 384, "overlap": 64},
 }

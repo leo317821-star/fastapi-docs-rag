@@ -147,3 +147,97 @@ def test_invalid_overlap_rejected(tok):
     doc, sections = synthetic_doc()
     with pytest.raises(ValueError):
         chunk_doc(doc, sections, tok, size=64, overlap=64)
+
+
+# ------------------------------------------------- section-aware chunking --
+
+from rag.chunking import STRATEGIES, _own_ranges, chunk_doc_sections  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def section_chunks(tok, corpus):
+    docs, sections = corpus
+    return chunk_corpus(docs, sections, tok, **STRATEGIES["section-384"])
+
+
+def small_sections_doc():
+    parts = ["# Page\n\nIntro.\n\n", "## One\n\nFirst small part.\n\n", "## Two\n\nSecond small part.\n\n",
+             "## Three\n\nThird small part.\n"]
+    text = "".join(parts)
+    starts = [sum(len(p) for p in parts[:i]) for i in range(len(parts))]
+    sections = [{"doc_id": "p", "anchor": "page", "heading": "Page", "level": 1, "char_start": 0,
+                 "char_end": len(text)}]
+    for name, s, e in zip(["one", "two", "three"], starts[1:], starts[2:] + [len(text)]):
+        sections.append({"doc_id": "p", "anchor": name, "heading": name, "level": 2,
+                         "char_start": s, "char_end": e})
+    return {"doc_id": "p", "title": "Page", "url": "u", "text": text}, sections
+
+
+def test_strategies_registered():
+    assert STRATEGIES["fixed-384"] == {"kind": "fixed", "size": 384, "overlap": 64}
+    assert STRATEGIES["fixed-256"] == {"kind": "fixed", "size": 256, "overlap": 48}
+    assert STRATEGIES["section-384"] == {"kind": "section", "size": 384, "overlap": 64}
+
+
+def test_small_sections_are_packed_into_one_chunk(tok):
+    doc, sections = small_sections_doc()
+    cs = chunk_doc_sections(doc, sections, tok, size=384, overlap=64)
+    assert len(cs) == 1 and cs[0].content == doc["text"]
+    assert set(cs[0].anchors) <= {"page", "one", "two", "three"}
+
+
+def test_packing_breaks_only_at_section_boundaries(tok):
+    doc, sections = small_sections_doc()
+    cs = chunk_doc_sections(doc, sections, tok, size=12, overlap=2)
+    starts = {s["char_start"] for s in sections}
+    assert len(cs) > 1
+    for c in cs:
+        assert c.char_start in starts
+    for prev, nxt in zip(cs, cs[1:]):
+        assert nxt.char_start == prev.char_end  # packs tile the doc, no overlap
+
+
+def test_long_section_is_windowed_with_overlap(tok):
+    doc, sections = synthetic_doc()  # Alpha and Beta are ~600 tokens each
+    cs = chunk_doc_sections(doc, sections, tok, size=384, overlap=64)
+    for c in cs:
+        assert c.token_end - c.token_start <= 384
+    alpha = [c for c in cs if "alpha150" in c.content]
+    assert alpha and all("beta" not in c.content for c in alpha)  # never mixed with Beta
+
+
+def test_section_chunks_are_exact_slices_and_cover_doc(section_chunks, corpus):
+    texts = {d["doc_id"]: d["text"] for d in corpus[0]}
+    by_doc: dict[str, list[Chunk]] = {}
+    for c in section_chunks:
+        assert c.content == texts[c.doc_id][c.char_start:c.char_end]
+        by_doc.setdefault(c.doc_id, []).append(c)
+    for d in corpus[0]:
+        cs = sorted(by_doc[d["doc_id"]], key=lambda c: c.chunk_index)
+        assert cs[0].char_start == 0 and cs[-1].char_end == len(d["text"])
+        for prev, nxt in zip(cs, cs[1:]):
+            assert nxt.char_start <= prev.char_end
+
+
+def test_short_sections_are_never_split(section_chunks, corpus, tok):
+    docs, sections = corpus
+    by_doc: dict[str, list[Chunk]] = {}
+    for c in section_chunks:
+        by_doc.setdefault(c.doc_id, []).append(c)
+    texts = {d["doc_id"]: d["text"] for d in docs}
+    secs_by_doc: dict[str, list[dict]] = {}
+    for s in sections:
+        secs_by_doc.setdefault(s["doc_id"], []).append(s)
+    for doc_id, secs in secs_by_doc.items():
+        for anchor, s, e in _own_ranges(secs):
+            if len(tok.encode(texts[doc_id][s:e], add_special_tokens=False).ids) > 300:
+                continue  # long sections may be windowed
+            assert any(c.char_start <= s and e <= c.char_end for c in by_doc[doc_id]), (doc_id, anchor)
+
+
+@pytest.mark.parametrize("name", ["fixed-256", "section-384"])
+def test_new_strategies_fit_model_limit(name, tok, corpus):
+    docs, sections = corpus
+    cs = chunk_corpus(docs, sections, tok, **STRATEGIES[name])
+    assert max(len(tok.encode(c.embed_text).ids) for c in cs) <= MAX_MODEL_TOKENS
+    assert all(c.anchors for c in cs)
