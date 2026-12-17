@@ -33,7 +33,7 @@ def test_ask_returns_answer_sources_cost_and_timings(client):
     assert body["answer"] == "FastAPI uses type hints [1]."
     assert len(body["sources"]) == 3
     assert body["cost_usd"] > 0
-    assert set(body["timings_ms"]) == {"embed", "search", "generate", "total"}
+    assert set(body["timings_ms"]) == {"retrieve", "generate", "total"}
 
 
 def test_ask_accepts_k(client):

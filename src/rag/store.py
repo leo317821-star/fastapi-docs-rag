@@ -43,6 +43,10 @@ class MemoryStore:
     def delete_strategy(self, strategy: str) -> None:
         self._data.pop(strategy, None)
 
+    def all_chunks(self, strategy: str) -> list[Chunk]:
+        chunks = self._data.get(strategy, ([], None))[0]
+        return sorted(chunks, key=lambda c: (c.doc_id, c.chunk_index))
+
     def search(self, query: np.ndarray, strategy: str, k: int) -> list[Hit]:
         chunks, vecs = self._data.get(strategy, ([], np.zeros((0, DIM), np.float32)))
         if not chunks:
@@ -108,6 +112,15 @@ class PgStore:
 
     def delete_strategy(self, strategy: str) -> None:
         self._conn.execute("DELETE FROM chunks WHERE strategy = %s", (strategy,))
+
+    def all_chunks(self, strategy: str) -> list[Chunk]:
+        rows = self._conn.execute(
+            """SELECT doc_id, chunk_index, char_start, char_end, token_start, token_end,
+                      title, url, content, anchors
+               FROM chunks WHERE strategy = %s ORDER BY doc_id, chunk_index""", (strategy,)).fetchall()
+        return [Chunk(doc_id=r[0], chunk_index=r[1], char_start=r[2], char_end=r[3],
+                      token_start=r[4], token_end=r[5], title=r[6], url=r[7],
+                      content=r[8], anchors=list(r[9])) for r in rows]
 
     def search(self, query: np.ndarray, strategy: str, k: int) -> list[Hit]:
         rows = self._conn.execute(

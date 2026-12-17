@@ -11,6 +11,8 @@ from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[2]
 EFFORTS = ("low", "medium", "high", "xhigh", "max")
+RETRIEVERS = ("dense", "bm25", "hybrid")
+RERANK = {"on": True, "off": False}
 
 
 @dataclass(frozen=True)
@@ -20,6 +22,8 @@ class Settings:
     effort: str = "low"
     strategy: str = "fixed-384"
     top_k: int = 5
+    retriever: str = "dense"
+    rerank: bool = False
     log_path: Path = field(default=ROOT / "data" / "logs" / "queries.jsonl")
     processed_dir: Path = field(default=ROOT / "data" / "processed")
 
@@ -41,12 +45,20 @@ def load_settings(env: Mapping[str, str]) -> Settings:
     effort = get("RAG_EFFORT", defaults.effort)
     if effort not in EFFORTS:
         raise ValueError(f"RAG_EFFORT must be one of {EFFORTS}, got {effort!r}")
+    retriever = get("RAG_RETRIEVER", defaults.retriever)
+    if retriever not in RETRIEVERS:
+        raise ValueError(f"RAG_RETRIEVER must be one of {RETRIEVERS}, got {retriever!r}")
+    rerank = get("RAG_RERANK", "on" if defaults.rerank else "off").lower()
+    if rerank not in RERANK:
+        raise ValueError(f"RAG_RERANK must be 'on' or 'off', got {rerank!r}")
     return Settings(
         database_url=get("DATABASE_URL", defaults.database_url),
         model=get("RAG_MODEL", defaults.model),
         effort=effort,
         strategy=get("RAG_STRATEGY", defaults.strategy),
         top_k=top_k,
+        retriever=retriever,
+        rerank=RERANK[rerank],
     )
 
 

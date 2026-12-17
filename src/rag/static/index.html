@@ -69,7 +69,7 @@ $("ask").addEventListener("submit", async (e) => {
       li.append(a, sc); $("sources").append(li);
     }
     const t = body.timings_ms;
-    $("meta").textContent = `${body.model} · effort ${body.effort} · ${body.usage.input_tokens} in / ${body.usage.output_tokens} out tokens · $${body.cost_usd.toFixed(5)} · ${t.total} ms (embed ${t.embed}, search ${t.search}, generate ${t.generate})`;
+    $("meta").textContent = `${body.model} · effort ${body.effort} · ${body.usage.input_tokens} in / ${body.usage.output_tokens} out tokens · $${body.cost_usd.toFixed(5)} · ${t.total} ms (retrieve ${t.retrieve}, generate ${t.generate}) · ${body.retriever}`;
   } catch (err) {
     $("answer").textContent = "Error: " + err.message; $("answer").className = "error";
   } finally {

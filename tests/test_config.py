@@ -19,3 +19,18 @@ def test_blank_values_are_treated_as_unset():
 def test_invalid_values_raise_clear_errors(env, match):
     with pytest.raises(ValueError, match=match):
         load_settings(env)
+
+
+def test_retriever_settings():
+    s = load_settings({})
+    assert (s.retriever, s.rerank) == ("dense", False)
+    s = load_settings({"RAG_RETRIEVER": "hybrid", "RAG_RERANK": "on"})
+    assert (s.retriever, s.rerank) == ("hybrid", True)
+    assert load_settings({"RAG_RERANK": "off"}).rerank is False
+
+
+@pytest.mark.parametrize("env,match", [({"RAG_RETRIEVER": "magic"}, "RAG_RETRIEVER"),
+                                       ({"RAG_RERANK": "maybe"}, "RAG_RERANK")])
+def test_invalid_retriever_settings(env, match):
+    with pytest.raises(ValueError, match=match):
+        load_settings(env)

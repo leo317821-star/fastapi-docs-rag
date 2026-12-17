@@ -29,13 +29,14 @@ def test_answer_has_full_result_shape(rag):
     assert [s["n"] for s in r["sources"]] == [1, 2, 3, 4, 5]
     assert set(r["sources"][0]) == {"n", "doc_id", "title", "url", "anchors", "score",
                                     "char_start", "char_end"}
-    assert set(r["timings_ms"]) == {"embed", "search", "generate", "total"}
+    assert set(r["timings_ms"]) == {"retrieve", "generate", "total"}
     assert all(v >= 0 for v in r["timings_ms"].values())
     assert r["timings_ms"]["total"] >= r["timings_ms"]["generate"]
     assert r["usage"] == {"input_tokens": 1200, "output_tokens": 80,
                           "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0}
     assert r["cost_usd"] == pytest.approx(cost_usd("claude-haiku-5-5", Usage(1200, 80)))
     assert (r["model"], r["effort"], r["strategy"], r["k"]) == ("claude-haiku-5-5", "low", STRATEGY, 5)
+    assert r["retriever"] == "dense"
 
 
 def test_sources_are_the_retrieved_chunks_in_prompt_order(rag, fake_claude):
@@ -86,3 +87,23 @@ def test_empty_index_raises_before_calling_the_llm(fake_embedder, fake_claude):
     with pytest.raises(RetrievalError, match="not-indexed"):
         rag.answer("anything?")
     assert fake_claude.messages.calls == []
+
+
+def test_custom_retriever_is_used(fake_embedder, fake_claude):
+    from rag.store import Hit
+
+    class Only:
+        name = "only"
+
+        def __init__(self, chunk):
+            self.chunk = chunk
+
+        def retrieve(self, question, k):
+            return [Hit(self.chunk, 0.5)]
+
+    c = Chunk("only-doc", 0, 0, 4, 0, 1, "Only", "https://x/only/", "only", ["a"])
+    gen = Generator(fake_claude, model="claude-haiku-5-5", effort="low")
+    rag = RAG(fake_embedder, MemoryStore(), gen, strategy=STRATEGY, k=5, retriever=Only(c))
+    r = rag.answer("q")
+    assert [s["doc_id"] for s in r["sources"]] == ["only-doc"]
+    assert r["retriever"] == "only"

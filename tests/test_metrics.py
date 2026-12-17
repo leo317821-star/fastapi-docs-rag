@@ -215,3 +215,15 @@ def test_citation_check_ignores_indexing_inside_code():
 def test_is_idk_accepts_curly_apostrophe_and_missing_period():
     assert is_idk(IDK.replace("'", "’"))
     assert is_idk(IDK.rstrip("."))
+
+
+def test_paired_diff_ci():
+    from rag.metrics import paired_diff_ci
+    base = [1, 0, 1, 0, 1, 1, 0, 1, 0, 1]
+    assert paired_diff_ci(base, base) == (0.0, 0.0, 0.0)
+    assert paired_diff_ci([0] * 10, [1] * 10) == (1.0, 1.0, 1.0)
+    d, lo, hi = paired_diff_ci(base, [1] * 10)
+    assert d == pytest.approx(0.4) and 0 < lo <= d <= hi
+    assert paired_diff_ci(base, [1] * 10) == (d, lo, hi)
+    with pytest.raises(ValueError):
+        paired_diff_ci([1, 0], [1])

@@ -98,6 +98,14 @@ def mean_ci(values, n_boot: int = 2000, seed: int = 0) -> tuple[float, float, fl
     return m, float(min(lo, m)), float(max(hi, m))
 
 
+def paired_diff_ci(base, other, n_boot: int = 2000, seed: int = 0) -> tuple[float, float, float]:
+    """Mean of other - base over the same items, with a 95% paired-bootstrap interval."""
+    a, b = np.asarray(base, dtype=float), np.asarray(other, dtype=float)
+    if a.shape != b.shape:
+        raise ValueError(f"paired samples need equal lengths: {a.shape} vs {b.shape}")
+    return mean_ci(b - a, n_boot=n_boot, seed=seed)
+
+
 def _stat(values) -> dict:
     values = list(values)
     if not values:

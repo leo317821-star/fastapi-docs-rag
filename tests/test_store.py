@@ -136,3 +136,18 @@ def test_fresh_database_works_without_explicit_schema_setup():
     finally:
         admin.execute(f"DROP DATABASE {name} WITH (FORCE)")
         admin.close()
+
+
+@pytest.mark.parametrize("store_fixture", STORES)
+def test_all_chunks_returns_one_strategy_in_order(store_fixture, request):
+    store = request.getfixturevalue(store_fixture)
+    a, b = make_chunks(3, doc="b") + make_chunks(2, doc="a"), make_chunks(4, doc="z")
+    s1, s2 = f"all-{uuid.uuid4().hex[:8]}", f"all-{uuid.uuid4().hex[:8]}"
+    store.upsert_strategy(s1, a, unit_vectors(5))
+    store.upsert_strategy(s2, b, unit_vectors(4, seed=1))
+    got = store.all_chunks(s1)
+    assert [(c.doc_id, c.chunk_index) for c in got] == [("a", 0), ("a", 1), ("b", 0), ("b", 1), ("b", 2)]
+    assert got[0] == make_chunks(2, doc="a")[0]
+    assert store.all_chunks("missing-strategy") == []
+    store.delete_strategy(s1)
+    store.delete_strategy(s2)

@@ -31,9 +31,13 @@ def default_rag() -> RAG:
     from rag.generate import Generator
     from rag.store import PgStore
 
+    from rag.retrieval import build_retriever
+
     generator = Generator(anthropic.Anthropic(), model=settings.model, effort=settings.effort)
-    return RAG(Embedder(), PgStore(settings.database_url), generator,
-               strategy=settings.strategy, k=settings.top_k, log_path=settings.log_path)
+    embedder, store = Embedder(), PgStore(settings.database_url)
+    retriever = build_retriever(settings.retriever, settings.rerank, embedder, store, settings.strategy)
+    return RAG(embedder, store, generator, strategy=settings.strategy, k=settings.top_k,
+               log_path=settings.log_path, retriever=retriever)
 
 
 def create_app(rag_factory: Callable[[], RAG] = default_rag) -> FastAPI:

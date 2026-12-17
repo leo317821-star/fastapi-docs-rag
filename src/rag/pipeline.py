@@ -10,6 +10,7 @@ from pathlib import Path
 
 from rag.generate import Generator
 from rag.pricing import PRICES, cost_usd
+from rag.retrieval import DenseRetriever
 from rag.store import Hit
 
 
@@ -23,7 +24,7 @@ def _ms(seconds: float) -> float:
 
 class RAG:
     def __init__(self, embedder, store, generator: Generator, strategy: str, k: int = 5,
-                 log_path: Path | None = None):
+                 log_path: Path | None = None, retriever=None):
         if generator.model not in PRICES:  # fail before any paid call, not after it
             raise ValueError(f"no price for model {generator.model!r}; add it to rag.pricing.PRICES")
         self.embedder = embedder
@@ -32,18 +33,17 @@ class RAG:
         self.strategy = strategy
         self.k = k
         self.log_path = log_path
+        self.retriever = retriever or DenseRetriever(embedder, store, strategy)
 
     def retrieve(self, question: str, k: int | None = None) -> list[Hit]:
-        return self.store.search(self.embedder.embed_query(question), self.strategy, k or self.k)
+        return self.retriever.retrieve(question, k or self.k)
 
     def answer(self, question: str, k: int | None = None) -> dict:
         if not question or not question.strip():
             raise ValueError("question must not be empty")
         k = k or self.k
         t0 = time.perf_counter()
-        qvec = self.embedder.embed_query(question)
-        t1 = time.perf_counter()
-        hits = self.store.search(qvec, self.strategy, k)
+        hits = self.retriever.retrieve(question, k)
         t2 = time.perf_counter()
         if not hits:  # don't pay for an answer from an empty context
             raise RetrievalError(f"strategy {self.strategy!r} is not indexed: "
@@ -59,11 +59,11 @@ class RAG:
                         for i, h in enumerate(hits, 1)],
             "usage": asdict(gen.usage),
             "cost_usd": cost_usd(self.generator.model, gen.usage),
-            "timings_ms": {"embed": _ms(t1 - t0), "search": _ms(t2 - t1),
-                           "generate": _ms(t3 - t2), "total": _ms(t3 - t0)},
+            "timings_ms": {"retrieve": _ms(t2 - t0), "generate": _ms(t3 - t2), "total": _ms(t3 - t0)},
             "model": self.generator.model,
             "effort": self.generator.effort,
             "strategy": self.strategy,
+            "retriever": getattr(self.retriever, "name", type(self.retriever).__name__),
             "k": k,
         }
         self._log(question, result)
