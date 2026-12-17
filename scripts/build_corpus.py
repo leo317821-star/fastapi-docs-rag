@@ -149,9 +149,30 @@ def process_page(md_path: Path) -> tuple[str, list[dict]]:
     fence_is_console = False
     stack: list[str] = []             # open "///" / "////" blocks
     in_termy = False
+    skip_until: str | None = None     # closing tag of a <style>/<script> block being dropped
+
+    # YAML front matter (mkdocs page options): blank it out, keeping line numbers
+    if src_lines and src_lines[0].strip() == "---":
+        try:
+            end = src_lines.index("---", 1)
+        except ValueError:
+            raise CorpusError(f"{rel}: unclosed front matter") from None
+        src_lines[: end + 1] = [""] * (end + 1)
 
     for lineno, line in enumerate(src_lines, 1):
         where = f"{rel}:{lineno}"
+
+        # ---- <style>/<script> blocks outside code carry no content: drop them
+        if skip_until is not None:
+            if skip_until in line:
+                skip_until = None
+            continue
+        if fence is None:
+            m = re.match(r"^\s*<(style|script)\b", line)
+            if m:
+                if f"</{m.group(1)}>" not in line:
+                    skip_until = f"</{m.group(1)}>"
+                continue
 
         # ---- inside a code fence: copy as-is (except includes / console HTML)
         if fence is not None:

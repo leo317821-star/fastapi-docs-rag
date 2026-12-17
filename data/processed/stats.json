@@ -2,7 +2,7 @@
   "source": "fastapi/fastapi@0.168.1",
   "documents": 121,
   "sections": 1117,
-  "tokens_total": 225474,
+  "tokens_total": 225440,
   "tokens_per_doc": {
     "mean": 1863,
     "median": 1276,
