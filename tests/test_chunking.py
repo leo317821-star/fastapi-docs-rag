@@ -230,7 +230,9 @@ def test_short_sections_are_never_split(section_chunks, corpus, tok):
         secs_by_doc.setdefault(s["doc_id"], []).append(s)
     for doc_id, secs in secs_by_doc.items():
         for anchor, s, e in _own_ranges(secs):
-            if len(tok.encode(texts[doc_id][s:e], add_special_tokens=False).ids) > 300:
+            offsets = tok.encode(texts[doc_id], add_special_tokens=False).offsets
+            n_tok = sum(1 for o in offsets if s <= o[0] < e)  # tokens as the chunker counts them
+            if n_tok > STRATEGIES["section-384"]["size"]:
                 continue  # long sections may be windowed
             assert any(c.char_start <= s and e <= c.char_end for c in by_doc[doc_id]), (doc_id, anchor)
 

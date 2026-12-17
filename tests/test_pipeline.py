@@ -107,3 +107,18 @@ def test_custom_retriever_is_used(fake_embedder, fake_claude):
     r = rag.answer("q")
     assert [s["doc_id"] for s in r["sources"]] == ["only-doc"]
     assert r["retriever"] == "only"
+
+
+def test_no_hits_from_an_indexed_strategy_answers_idk_without_paying(rag, fake_claude):
+    from rag.generate import IDK
+
+    class Nothing:
+        name = "nothing"
+
+        def retrieve(self, question, k):
+            return []
+
+    rag.retriever = Nothing()
+    r = rag.answer("how do I do it?")
+    assert r["answer"] == IDK and r["sources"] == [] and r["cost_usd"] == 0.0
+    assert fake_claude.messages.calls == []

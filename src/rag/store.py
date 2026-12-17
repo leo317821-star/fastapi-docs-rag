@@ -117,7 +117,8 @@ class PgStore:
         rows = self._conn.execute(
             """SELECT doc_id, chunk_index, char_start, char_end, token_start, token_end,
                       title, url, content, anchors
-               FROM chunks WHERE strategy = %s ORDER BY doc_id, chunk_index""", (strategy,)).fetchall()
+               FROM chunks WHERE strategy = %s
+               ORDER BY doc_id COLLATE "C", chunk_index""", (strategy,)).fetchall()  # code-point order, like Python
         return [Chunk(doc_id=r[0], chunk_index=r[1], char_start=r[2], char_end=r[3],
                       token_start=r[4], token_end=r[5], title=r[6], url=r[7],
                       content=r[8], anchors=list(r[9])) for r in rows]

@@ -8,8 +8,8 @@ from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-from rag.generate import Generator
-from rag.pricing import PRICES, cost_usd
+from rag.generate import IDK, Generator
+from rag.pricing import PRICES, Usage, cost_usd
 from rag.retrieval import DenseRetriever
 from rag.store import Hit
 
@@ -45,20 +45,24 @@ class RAG:
         t0 = time.perf_counter()
         hits = self.retriever.retrieve(question, k)
         t2 = time.perf_counter()
-        if not hits:  # don't pay for an answer from an empty context
+        if not hits and not self.store.count(self.strategy):
             raise RetrievalError(f"strategy {self.strategy!r} is not indexed: "
                                  f"run python scripts/index.py --strategy {self.strategy}")
-        gen = self.generator.generate(question, hits)
+        if hits:
+            gen = self.generator.generate(question, hits)
+            text, usage, cost = gen.text, gen.usage, cost_usd(self.generator.model, gen.usage)
+        else:  # indexed, but nothing matched (e.g. BM25 and no query term in the corpus): don't pay
+            text, usage, cost = IDK, Usage(0, 0), 0.0
         t3 = time.perf_counter()
 
         result = {
-            "answer": gen.text,
+            "answer": text,
             "sources": [{"n": i, "doc_id": h.chunk.doc_id, "title": h.chunk.title, "url": h.chunk.url,
                          "anchors": list(h.chunk.anchors), "score": round(h.score, 4),
                          "char_start": h.chunk.char_start, "char_end": h.chunk.char_end}
                         for i, h in enumerate(hits, 1)],
-            "usage": asdict(gen.usage),
-            "cost_usd": cost_usd(self.generator.model, gen.usage),
+            "usage": asdict(usage),
+            "cost_usd": cost,
             "timings_ms": {"retrieve": _ms(t2 - t0), "generate": _ms(t3 - t2), "total": _ms(t3 - t0)},
             "model": self.generator.model,
             "effort": self.generator.effort,

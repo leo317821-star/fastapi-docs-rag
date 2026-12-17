@@ -27,7 +27,7 @@ question ─► bge-small-en-v1.5 (local, CPU) ─► pgvector exact cosine top-
 | Embeddings | `BAAI/bge-small-en-v1.5` via fastembed (384-d), query instruction prefix | free, local, reproducible |
 | Vector store | Postgres + pgvector, **exact** search (no ANN index) | ~900 rows: exact is milliseconds and never drops neighbours, so strategy comparisons stay unbiased |
 | Generation | `claude-haiku-5-5`, effort `low`, answer only from context, cite `[n]`, else "I don't know" | cheap and fast baseline; model is configurable |
-| Metrics | tokens → USD (`rag/pricing.py`), ms for embed / search / generate | every query appended to `data/logs/queries.jsonl` |
+| Metrics | tokens → USD (`rag/pricing.py`), ms for retrieve / generate / total | every query appended to `data/logs/queries.jsonl` |
 
 Each chunk keeps `doc_id`, exact `char_start/char_end` and the section `anchors` it covers, so retrieval can be scored against `doc_id#anchor` gold labels whatever the chunking strategy.
 

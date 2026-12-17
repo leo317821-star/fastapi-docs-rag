@@ -127,7 +127,11 @@ class RerankRetriever:
 
 
 def build_retriever(kind: str, rerank: bool, embedder, store, strategy: str, reranker=None):
-    """dense | bm25 | hybrid, optionally reranked; BM25 is built from the strategy's stored chunks."""
+    """dense | bm25 | hybrid, optionally reranked.
+
+    BM25 is built once from the strategy's stored chunks: after reindexing, restart
+    the server (or rebuild the retriever) so BM25 and dense search see the same chunks.
+    """
     dense = DenseRetriever(embedder, store, strategy)
     if kind == "dense":
         base = dense
