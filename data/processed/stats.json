@@ -1,0 +1,26 @@
+{
+  "source": "fastapi/fastapi@0.168.1",
+  "documents": 121,
+  "sections": 1117,
+  "tokens_total": 225474,
+  "tokens_per_doc": {
+    "mean": 1863,
+    "median": 1276,
+    "min": 95,
+    "max": 13584
+  },
+  "tokens_per_h2_section": {
+    "mean": 357,
+    "median": 202,
+    "max": 3883
+  },
+  "code_share_chars": 0.352,
+  "documents_by_area": {
+    "tutorial": 51,
+    "advanced": 36,
+    "(top level)": 13,
+    "how-to": 12,
+    "deployment": 9
+  },
+  "tokenizer": "tiktoken cl100k_base"
+}
