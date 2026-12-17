@@ -2,7 +2,7 @@
 
 A retrieval-augmented assistant that answers questions about **FastAPI** using its official documentation, built to be **measured**: a hand-written evaluation set, a comparison of retrieval strategies (chunking, hybrid search, reranking), a failure analysis, and cost/latency per query.
 
-> Status: **Step 4 done** — baseline measured on the 100-question set: 84% of answerable questions fully retrieved in the top 5, 82% of key facts in the answers, 12/12 unanswerable questions refused. Next: step 5, strategy comparison.
+> Status: **Step 5 done** — 15 retrieval configurations compared on the 100-question set. None beats the baseline with confidence, and better retrieval of the answer passage did not give better answers. Next: step 6, failure analysis.
 
 ## Roadmap
 
@@ -10,7 +10,7 @@ A retrieval-augmented assistant that answers questions about **FastAPI** using i
 - [x] **2. Baseline RAG** — chunking → local embeddings → pgvector → Claude → FastAPI + web page
 - [x] **3. Evaluation set** — 100 questions with expected answer, key facts and gold `doc_id#anchor` sources ([data/eval](data/eval/README.md))
 - [x] **4. Baseline metrics** — Recall@k, MRR, answer correctness, faithfulness ([results](#baseline-results))
-- [ ] 5. Strategy comparison table (chunking, hybrid BM25 + vectors, reranking)
+- [x] **5. Strategy comparison** — chunking, hybrid BM25 + vectors, reranking ([results](#strategy-comparison))
 - [ ] 6. "When it fails and why"
 - [ ] 7. Cost and latency per query
 
@@ -62,6 +62,68 @@ Cost of the run: $0.043 generation + $0.057 judge.
 **The judge** is `claude-haiku-5-5` (effort `high`) with a JSON-schema output: it marks each key fact present or missing and lists claims the retrieved passages don't support. Its prompt was fixed twice on a 5-question smoke run, where it flagged supported paraphrases and remarks about the context as unsupported. A person then checked 15 verdicts from the full run, chosen to over-represent failures (6 unfaithful, 5 partially correct, 2 zero, 2 perfect), and agreed with all 15 (`data/eval/runs/judge-check.md`). This is a small sample, so the judge numbers carry more uncertainty than their intervals show.
 
 Run it: `python scripts/evaluate.py --retrieval-only` (free), `python scripts/evaluate.py` (about $0.10). Per-item records are in `data/eval/runs/`. The run was made with the code committed as `9c31397`; its summary records the previous commit, because the code was not yet committed when it ran.
+
+## Strategy comparison
+
+The matrix was fixed before running it, with no tuning on the evaluation set: 3 chunkings × 5 retrievers.
+
+- **Chunkings:**
+  - `fixed-384`: the baseline;
+  - `fixed-256`: 256-token windows with 48 tokens of overlap;
+  - `section-384`: consecutive sections packed into chunks of up to 384 tokens. It breaks only at headings, and windows a long section on its own.
+- **Retrievers:**
+  - `dense`: the baseline;
+  - `bm25`: pure Python, and keeps identifiers like `response_model_exclude_unset` whole;
+  - `hybrid`: reciprocal rank fusion of the dense and BM25 top 50 (k=60);
+  - `+rerank`: `BAAI/bge-reranker-base`, a local cross-encoder, reorders the top 20.
+
+**Retrieval** on the 88 answerable questions. The Δ columns are percentage points against `fixed-384/dense`, with 95% paired-bootstrap intervals; **bold** means the interval is above zero. ms/query is the retrieval time on this laptop's CPU.
+
+| Chunking | Retriever | Full@1 | Full@3 | Full@5 | Full@10 | Evidence@5 | Evidence@10 | MRR | Δ full@5 vs base | Δ evidence@5 vs base | ms/query |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| fixed-384 | dense | 47.7% | 70.5% | 84.1% | 93.2% | 73.3% | 83.3% | 0.742 | +0.0 [+0.0, +0.0] | +0.0 [+0.0, +0.0] | 17 |
+| fixed-384 | bm25 | 42.0% | 65.9% | 78.4% | 81.8% | 70.8% | 77.1% | 0.648 | -5.7 [-14.8, +3.4] | -2.5 [-11.7, +7.0] | 2 |
+| fixed-384 | hybrid | 54.5% | 75.0% | 84.1% | 86.4% | 79.5% | 85.8% | 0.766 | +0.0 [-8.0, +8.0] | +6.2 [-2.3, +14.8] | 19 |
+| fixed-384 | dense+rerank | 53.4% | 77.3% | 87.5% | 88.6% | 78.1% | 82.7% | 0.751 | +3.4 [-3.4, +11.4] | +4.8 [-4.0, +13.9] | 6989 |
+| fixed-384 | hybrid+rerank | 53.4% | 76.1% | 83.0% | 88.6% | 77.0% | 83.8% | 0.746 | -1.1 [-10.2, +6.8] | +3.7 [-5.7, +13.1] | 8764 |
+| fixed-256 | dense | 45.5% | 76.1% | 79.5% | 84.1% | 68.9% | 77.3% | 0.693 | -4.5 [-11.4, +2.3] | -4.4 [-11.7, +3.4] | 27 |
+| fixed-256 | bm25 | 46.6% | 68.2% | 73.9% | 78.4% | 62.7% | 70.4% | 0.647 | -10.2 [-20.5, +0.0] | -10.6 [-19.7, -0.6] | 2 |
+| fixed-256 | hybrid | 47.7% | 70.5% | 78.4% | 84.1% | 68.2% | 80.5% | 0.693 | -5.7 [-13.6, +2.3] | -5.1 [-14.2, +4.5] | 26 |
+| fixed-256 | dense+rerank | 58.0% | 71.6% | 79.5% | 86.4% | 73.3% | 81.2% | 0.769 | -4.5 [-13.6, +4.5] | +0.0 [-8.5, +8.0] | 5672 |
+| fixed-256 | hybrid+rerank | 59.1% | 72.7% | 77.3% | 86.4% | 71.3% | 81.2% | 0.775 | -6.8 [-15.9, +2.3] | -2.0 [-10.8, +7.4] | 5651 |
+| section-384 | dense | 45.5% | 68.2% | 76.1% | 85.2% | 75.5% | 83.3% | 0.676 | -8.0 [-14.8, -1.1] | +2.2 [-6.3, +11.0] | 25 |
+| section-384 | bm25 | 40.9% | 62.5% | 70.5% | 77.3% | 66.8% | 74.6% | 0.634 | -13.6 [-23.9, -4.5] | -6.5 [-17.3, +5.1] | 2 |
+| section-384 | hybrid | 46.6% | 69.3% | 79.5% | 86.4% | 74.6% | 85.4% | 0.681 | -4.5 [-13.6, +3.4] | +1.3 [-8.5, +11.9] | 21 |
+| section-384 | dense+rerank | 52.3% | 71.6% | 79.5% | 89.8% | 79.4% | 85.6% | 0.741 | -4.5 [-13.6, +4.5] | +6.1 [-3.6, +15.9] | 7177 |
+| section-384 | hybrid+rerank | 51.1% | 75.0% | 81.8% | 90.9% | 82.2% | 89.0% | 0.750 | -2.3 [-11.4, +6.8] | +8.9 [-0.8, +18.8] | 6913 |
+
+**Answers** for the baseline and the two best configurations by evidence@5 (same generator and judge as step 4, about $0.10 per run):
+
+| Configuration | Evidence@5 | Key facts stated | Δ vs base | No unsupported claims | Δ vs base | Wrongly "I don't know" | Unanswerable refused |
+|---|---|---|---|---|---|---|---|
+| fixed-384 / dense (base) | 73.3% | 82.0% | | 86.9% | | 4/88 | 12/12 |
+| fixed-384 / hybrid | 79.5% | 80.3% | -1.7 [-8.1, +4.7] | 81.7% | -4.9 [-13.6, +2.5] | 6/88 | 12/12 |
+| section-384 / hybrid+rerank | 82.2% | 79.3% | -2.7 [-9.9, +4.0] | 80.5% | -6.2 [-16.2, +3.8] | 6/88 | 12/12 |
+
+**What this shows**
+
+- **No configuration is a confident improvement.**
+  - The largest gain in evidence@5 is `section-384/hybrid+rerank`, +8.9 points, but its interval is [-0.8, +18.8]. With 88 questions, differences under about 9 points cannot be told apart from noise.
+  - `fixed-384/hybrid` gets most of that gain (+6.2) for 2 ms extra.
+  - BM25 alone, and 256-token chunks, are clearly worse. `fixed-256/bm25` loses 10.6 points of evidence@5, with an interval entirely below zero.
+- **Better retrieval did not mean better answers.**
+  - Both candidates put the answer passage in the context more often, yet scored slightly lower on key facts and on faithfulness. Every difference is inside its interval.
+  - Answer-level scores also move between runs, because generation is not deterministic. That run-to-run noise was not measured separately.
+- **Hybrid trades depth for precision.** With `fixed-384`, hybrid raises full@1 from 47.7% to 54.5%, but lowers full@10 from 93.2% to 86.4%. Fusion pushes BM25 matches into the top 10 and displaces dense hits.
+- **Reranking is too slow on CPU for this app.** At 6–9 s per query, it would add more latency than generation does (1–4 s). It would only make sense on a GPU, or with a smaller model.
+- **The defaults stay `fixed-384` + `dense`.** No alternative earned a change.
+
+**Caveats**
+
+- The same 100 questions were used to choose and to measure. There is no held-out set, so even the best row is optimistic.
+- `section-384` produces some heading-only chunks of a few tokens: a short section before a long one is not merged. This was found in review after the run and left as it was, so the results describe the strategy as tested.
+
+Reproduce: index each strategy with `python scripts/index.py --strategy <name>`. Then run `python scripts/compare.py` (free; about 25 minutes, mostly reranking) and `python scripts/evaluate.py --strategy <name> --retriever hybrid [--rerank]` (about $0.10 per run).
 
 ## Baseline smoke test
 
