@@ -2,12 +2,12 @@
 
 A retrieval-augmented assistant that answers questions about **FastAPI** using its official documentation, built to be **measured**: a hand-written evaluation set, a comparison of retrieval strategies (chunking, hybrid search, reranking), a failure analysis, and cost/latency per query.
 
-> Status: **Step 2 in progress** — baseline RAG code written test-first (90 unit tests passing). Not yet verified end to end: pgvector indexing and real Claude calls are pending.
+> Status: **Step 2 done** — baseline RAG verified end to end (unit, embedding, pgvector, integration and real-Claude tests passing). Next: the evaluation set.
 
 ## Roadmap
 
 - [x] **1. Corpus** — pinned, cleaned, citable FastAPI docs
-- [ ] **2. Baseline RAG** — chunking → local embeddings → pgvector → Claude → FastAPI + web page *(code + unit tests done; end-to-end run pending)*
+- [x] **2. Baseline RAG** — chunking → local embeddings → pgvector → Claude → FastAPI + web page
 - [ ] 3. Evaluation set (50–100 questions with expected answer + source `doc_id#anchor`)
 - [ ] 4. Baseline metrics (Recall@k, MRR, answer correctness, faithfulness)
 - [ ] 5. Strategy comparison table (chunking, hybrid BM25 + vectors, reranking)
@@ -30,6 +30,19 @@ question ─► bge-small-en-v1.5 (local, CPU) ─► pgvector exact cosine top-
 | Metrics | tokens → USD (`rag/pricing.py`), ms for embed / search / generate | every query appended to `data/logs/queries.jsonl` |
 
 Each chunk keeps `doc_id`, exact `char_start/char_end` and the section `anchors` it covers, so retrieval can be scored against `doc_id#anchor` gold labels whatever the chunking strategy.
+
+## Baseline smoke test
+
+Four questions through the live API (`fixed-384`, k=5, `claude-haiku-5-5`, effort `low`). This is not the evaluation, just a first look:
+
+| Question | Expected page in top 5 | Answer | Cost | Latency |
+|---|---|---|---|---|
+| How do I declare an optional query parameter? | yes | correct, cited, with code | $0.00041 | 2.0 s |
+| How do I hash passwords when using OAuth2 with JWT tokens? | yes | **partial**: says the hashing code is not in the context | $0.00062 | 3.6 s |
+| How do I run FastAPI with multiple worker processes? | yes | correct, cited, with commands | $0.00044 | 1.9 s |
+| How do I configure the Django ORM? *(not in the docs)* | n/a | "I don't know based on the FastAPI docs." | $0.00029 | 0.9 s |
+
+Embedding and search take under 60 ms; almost all latency is generation. The second row is the first failure case: the page is retrieved, but the chunk containing the hashing code is not in the top 5. That is a chunking and ranking problem the evaluation will have to measure.
 
 ## Tests
 
