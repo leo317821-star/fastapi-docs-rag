@@ -14,7 +14,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field, StringConstraints
 
-from rag.generate import GenerationError
+from rag.generate import GenerationError, MissingCredentialsError
 from rag.pipeline import RAG
 
 STATIC = Path(__file__).parent / "static"
@@ -55,6 +55,8 @@ def create_app(rag_factory: Callable[[], RAG] = default_rag) -> FastAPI:
     def ask(req: AskRequest) -> dict:
         try:
             return get_rag().answer(req.question, k=req.k)
+        except MissingCredentialsError as e:
+            raise HTTPException(status_code=503, detail=str(e)) from e
         except GenerationError as e:
             raise HTTPException(status_code=502, detail=str(e)) from e
         except anthropic.APIError as e:

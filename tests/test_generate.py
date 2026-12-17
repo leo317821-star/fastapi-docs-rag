@@ -62,6 +62,18 @@ def test_no_text_block_raises():
         Generator(client, model="claude-haiku-5-5", effort="low").generate("q?", hits())
 
 
+def test_missing_credentials_raise_clear_error():
+    class NoAuthMessages:
+        def create(self, **kwargs):  # what anthropic 2.x raises with no key and no sign-in
+            raise TypeError("Could not resolve authentication method. Expected one of api_key, ...")
+
+    class NoAuthClient:
+        messages = NoAuthMessages()
+
+    with pytest.raises(GenerationError, match="credentials"):
+        Generator(NoAuthClient(), model="claude-haiku-5-5", effort="low").generate("q?", hits())
+
+
 @pytest.mark.api
 def test_real_claude_answers_with_a_citation():
     import anthropic

@@ -53,6 +53,18 @@ def test_generation_error_maps_to_502():
     assert "max_tokens" in r.json()["detail"]
 
 
+def test_missing_credentials_map_to_503_with_hint():
+    claude = FakeClaude()
+
+    def no_auth(**kwargs):
+        raise TypeError("Could not resolve authentication method.")
+
+    claude.messages.create = no_auth
+    r = TestClient(create_app(lambda: build_rag(claude))).post("/ask", json={"question": "q"})
+    assert r.status_code == 503
+    assert "ant auth login" in r.json()["detail"]
+
+
 def test_index_page_is_served(client):
     r = client.get("/")
     assert r.status_code == 200

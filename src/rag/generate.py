@@ -22,6 +22,14 @@ class GenerationError(RuntimeError):
     pass
 
 
+class MissingCredentialsError(GenerationError):
+    pass
+
+
+CREDENTIALS_HINT = ("No Claude credentials found: run `ant auth login` (Claude Console sign-in) "
+                    "or set ANTHROPIC_API_KEY in .env")
+
+
 @dataclass(frozen=True)
 class Generation:
     text: str
@@ -43,13 +51,18 @@ class Generator:
         self.effort = effort
 
     def generate(self, question: str, hits: list[Hit]) -> Generation:
-        response = self.client.messages.create(
-            model=self.model,
-            max_tokens=MAX_TOKENS,
-            system=SYSTEM_PROMPT,
-            output_config={"effort": self.effort},
-            messages=[{"role": "user", "content": build_user_prompt(question, hits)}],
-        )
+        try:
+            response = self.client.messages.create(
+                model=self.model,
+                max_tokens=MAX_TOKENS,
+                system=SYSTEM_PROMPT,
+                output_config={"effort": self.effort},
+                messages=[{"role": "user", "content": build_user_prompt(question, hits)}],
+            )
+        except TypeError as e:  # the SDK raises TypeError when it finds no credentials
+            if "authentication" in str(e).lower():
+                raise MissingCredentialsError(CREDENTIALS_HINT) from e
+            raise
         if response.stop_reason in ("max_tokens", "refusal"):
             detail = getattr(response, "stop_details", None)
             raise GenerationError(f"generation stopped with {response.stop_reason}"
