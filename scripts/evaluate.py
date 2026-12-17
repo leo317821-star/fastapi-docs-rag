@@ -67,6 +67,9 @@ def main() -> None:
     ap.add_argument("--judge-effort", default="high")
     ap.add_argument("--limit", type=int, help="only the first N items (smoke run)")
     ap.add_argument("--retrieval-only", action="store_true")
+    ap.add_argument("--strategy", default=settings.strategy)
+    ap.add_argument("--retriever", default=settings.retriever, choices=["dense", "bm25", "hybrid"])
+    ap.add_argument("--rerank", action=argparse.BooleanOptionalAction, default=settings.rerank)
     args = ap.parse_args()
 
     from rag.store import PgStore
@@ -92,15 +95,19 @@ def run(args, store, items, ranges, own_texts) -> None:
     from rag.generate import Generator
     from rag.judge import Judge
     from rag.pipeline import RAG
+    from rag.retrieval import build_retriever
 
-    n_chunks = store.count(settings.strategy)
+    strategy = args.strategy
+    n_chunks = store.count(strategy)
     if not n_chunks:
-        raise SystemExit(f"strategy {settings.strategy!r} is not indexed")
-    print(f"{len(items)} items · strategy {settings.strategy} ({n_chunks} chunks) · k={args.k}")
+        raise SystemExit(f"strategy {strategy!r} is not indexed")
+    embedder = Embedder()
+    retriever = build_retriever(args.retriever, args.rerank, embedder, store, strategy)
+    print(f"{len(items)} items · strategy {strategy} ({n_chunks} chunks) · {retriever.name} · k={args.k}")
 
     if args.retrieval_only:
-        rag = RAG(Embedder(), store, Generator(None, settings.model, settings.effort),
-                  strategy=settings.strategy, k=args.k, log_path=None)
+        rag = RAG(embedder, store, Generator(None, settings.model, settings.effort),
+                  strategy=strategy, k=args.k, log_path=None, retriever=retriever)
         records = [evaluate_item(it, rag, None, k=args.k, ranges=ranges, own_texts=own_texts,
                                  ks=KS, generate=False) for it in items]
         s = summarize(records, KS)
@@ -109,10 +116,12 @@ def run(args, store, items, ranges, own_texts) -> None:
 
     import anthropic
     client = anthropic.Anthropic()
-    rag = RAG(Embedder(), store, Generator(client, settings.model, settings.effort),
-              strategy=settings.strategy, k=args.k, log_path=None)
+    rag = RAG(embedder, store, Generator(client, settings.model, settings.effort),
+              strategy=strategy, k=args.k, log_path=None, retriever=retriever)
     judge = Judge(client, args.judge_model, args.judge_effort)
-    name = args.name or f"{settings.strategy}-k{args.k}-{settings.model}"
+    name = args.name or f"{strategy}-k{args.k}-{settings.model}"
+    if retriever.name != "dense":
+        name += f"-{retriever.name.replace('+', '-')}"
     if args.limit:
         name += f"-first{args.limit}"
     out = EVAL_DIR / "runs" / f"{name}.jsonl"
@@ -122,7 +131,8 @@ def run(args, store, items, ranges, own_texts) -> None:
         flag = "ERR" if rec["error"] else ("IDK" if a and a["idk"] else "ok ")
         print(f"  {rec['id']} {flag} ${sum(rec['cost_usd'].values()):.4f}", flush=True)
 
-    config = {"strategy": settings.strategy, "chunks": n_chunks, "k": args.k,
+    config = {"strategy": strategy, "retriever": args.retriever, "rerank": args.rerank,
+              "chunks": n_chunks, "k": args.k,
               "model": settings.model, "effort": settings.effort,
               "judge_model": args.judge_model, "judge_effort": args.judge_effort}
     records = run_eval(items, rag, judge, out_path=out, k=args.k, ranges=ranges,
