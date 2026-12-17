@@ -120,3 +120,49 @@ def test_retrieval_only_makes_no_api_calls(fake_embedder):
     assert rec["retrieval"]["at"][5]["full_hit"] in (True, False)
     assert rec["answer"] is None and rec["judge"] is None and rec["error"] is None
     assert rag.generator.client.messages.calls == []
+
+
+class RaisingMessages:
+    def __init__(self, exc):
+        self.exc = exc
+        self.calls = []
+
+    def create(self, **kwargs):
+        self.calls.append(kwargs)
+        raise self.exc
+
+
+def _api_error():
+    import anthropic
+    import httpx
+    return anthropic.APIConnectionError(request=httpx.Request("POST", "https://api.anthropic.com"))
+
+
+def test_api_error_in_generation_is_recorded_not_raised(fake_embedder):
+    rag = make_rag(fake_embedder, "x")
+    rag.generator.client.messages = RaisingMessages(_api_error())
+    judge = Judge(FakeClaude(text=verdict()), model="claude-haiku-5-5", effort="medium")
+    rec = evaluate_item(item(), rag, judge, k=5, ranges=RANGES, own_texts=OWN, ks=(5,))
+    assert rec["error"].startswith("APIConnectionError") and rec["answer"] is None
+
+
+def test_api_error_in_judge_is_recorded_not_raised(fake_embedder):
+    rag = make_rag(fake_embedder, "content 3 [1].")
+    judge_client = FakeClaude(text=verdict())
+    judge_client.messages = RaisingMessages(_api_error())
+    judge = Judge(judge_client, model="claude-haiku-5-5", effort="medium")
+    rec = evaluate_item(item(), rag, judge, k=5, ranges=RANGES, own_texts=OWN, ks=(5,))
+    assert rec["error"].startswith("APIConnectionError") and rec["answer"] is not None
+
+
+def test_run_eval_redoes_items_from_a_different_config(fake_embedder, tmp_path):
+    rag = make_rag(fake_embedder, "content 3 [1].")
+    judge = Judge(FakeClaude(text=verdict()), model="claude-haiku-5-5", effort="medium")
+    out = tmp_path / "run.jsonl"
+    kw = dict(k=5, ranges=RANGES, own_texts=OWN, ks=(5,))
+    run_eval([item("q001")], rag, judge, out_path=out, config={"judge_effort": "high"}, **kw)
+    same = run_eval([item("q001")], rag, judge, out_path=out, config={"judge_effort": "high"}, **kw)
+    assert len(rag.generator.client.messages.calls) == 1
+    assert same[0]["config"] == {"judge_effort": "high"}
+    run_eval([item("q001")], rag, judge, out_path=out, config={"judge_effort": "medium"}, **kw)
+    assert len(rag.generator.client.messages.calls) == 2

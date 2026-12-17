@@ -71,3 +71,9 @@ def test_judge_rejects_invalid_json():
 def test_judge_raises_on_bad_stop_reason(reason):
     with pytest.raises(JudgeError, match=reason):
         run(FakeClaude(text=verdict(), stop_reason=reason))
+
+
+def test_judge_wraps_unexpected_json_shape():
+    bad = json.dumps({"facts": [{"index": 0}, {"index": 1}], "unsupported_claims": []})
+    with pytest.raises(JudgeError, match="shape"):
+        run(FakeClaude(text=bad))

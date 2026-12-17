@@ -90,11 +90,15 @@ class Judge:
             data = json.loads(text)
         except json.JSONDecodeError as e:
             raise JudgeError(f"judge returned invalid JSON: {text[:200]!r}") from e
-        facts = sorted(data["facts"], key=lambda f: f["index"])
-        if [f["index"] for f in facts] != list(range(len(key_facts))):
-            raise JudgeError(f"judge fact indices {[f['index'] for f in data['facts']]} "
-                             f"do not match {len(key_facts)} key facts")
-        return Verdict(facts_present=[bool(f["present"]) for f in facts],
-                       reasons=[f["reason"] for f in facts],
-                       unsupported_claims=list(data["unsupported_claims"]),
+        try:
+            facts = sorted(data["facts"], key=lambda f: f["index"])
+            indices = [f["index"] for f in facts]
+            present = [bool(f["present"]) for f in facts]
+            reasons = [f["reason"] for f in facts]
+            unsupported = list(data["unsupported_claims"])
+        except (KeyError, TypeError) as e:
+            raise JudgeError(f"judge JSON has an unexpected shape: {text[:200]!r}") from e
+        if indices != list(range(len(key_facts))):
+            raise JudgeError(f"judge fact indices {indices} do not match {len(key_facts)} key facts")
+        return Verdict(facts_present=present, reasons=reasons, unsupported_claims=unsupported,
                        usage=Usage.from_sdk(response.usage), model=response.model)

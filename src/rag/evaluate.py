@@ -12,6 +12,8 @@ import time
 from dataclasses import asdict
 from pathlib import Path
 
+import anthropic
+
 from rag.generate import GenerationError
 from rag.judge import Judge, JudgeError
 from rag.metrics import KS, citation_check, is_idk, requirement_evidence, score_retrieval
@@ -47,7 +49,7 @@ def evaluate_item(item: dict, rag, judge: Judge | None, *, k: int, ranges, own_t
                        "title": h.chunk.title} for i, h in enumerate(context, 1)]
     try:
         gen = rag.generator.generate(item["question"], context)
-    except GenerationError as e:
+    except (GenerationError, anthropic.APIError) as e:  # one failed item must not stop the run
         rec["error"] = f"{type(e).__name__}: {e}"
         return rec
     t2 = time.perf_counter()
@@ -64,7 +66,7 @@ def evaluate_item(item: dict, rag, judge: Judge | None, *, k: int, ranges, own_t
     try:
         v = judge.judge(item["question"], item["key_facts"], gen.text,
                         [f"{h.chunk.title}\n{h.chunk.content}" for h in context])
-    except JudgeError as e:
+    except (JudgeError, anthropic.APIError) as e:
         rec["error"] = f"{type(e).__name__}: {e}"
         return rec
     rec["timings_ms"]["judge"] = _ms(time.perf_counter() - t2)
@@ -89,13 +91,24 @@ def load_records(path: Path) -> dict[str, dict]:
 
 
 def run_eval(items: list[dict], rag, judge: Judge, *, out_path: Path, k: int, ranges, own_texts,
-             ks=KS, progress=None) -> list[dict]:
+             ks=KS, config: dict | None = None, progress=None) -> list[dict]:
+    """Evaluate items not yet in out_path; redo those that errored or ran with another config.
+
+    Retrying an item regenerates its answer, even when only the judge failed.
+    """
+    config = config or {}
     done = load_records(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    todo = [it for it in items if it["id"] not in done or done[it["id"]].get("error")]
+
+    def finished(it):
+        r = done.get(it["id"])
+        return r is not None and not r.get("error") and r.get("config", {}) == config
+
+    todo = [it for it in items if not finished(it)]
     with open(out_path, "a", encoding="utf-8", newline="\n") as f:
         for it in todo:
             rec = evaluate_item(it, rag, judge, k=k, ranges=ranges, own_texts=own_texts, ks=ks)
+            rec["config"] = config
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
             f.flush()
             done[it["id"]] = rec

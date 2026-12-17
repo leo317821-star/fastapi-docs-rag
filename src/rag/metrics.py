@@ -69,7 +69,9 @@ def score_retrieval(item: dict, chunks: list, ranges, evidence: list[list[str]],
 
 
 def _norm(text: str) -> str:
-    return re.sub(r"\s+", " ", text.strip().strip("\"'“”").strip()).lower()
+    text = text.replace("\u2019", "'").replace("\u2018", "'")
+    text = text.strip().strip("\"'“”").strip().rstrip(".").strip()
+    return re.sub(r"\s+", " ", text).lower()
 
 
 def is_idk(text: str) -> bool:
@@ -77,10 +79,12 @@ def is_idk(text: str) -> bool:
 
 
 _CITE = re.compile(r"\[(\d+)\]")
+_CODE = re.compile(r"```.*?(?:```|$)|`[^`\n]*`", re.S)
 
 
 def citation_check(text: str, n_passages: int) -> dict:
-    nums = [int(n) for n in _CITE.findall(text)]
+    """Citations are [n] markers in prose; indexing like items[0] inside code is not one."""
+    nums = [int(n) for n in _CITE.findall(_CODE.sub(" ", text))]
     return {"cited": bool(nums), "valid": all(1 <= n <= n_passages for n in nums)}
 
 

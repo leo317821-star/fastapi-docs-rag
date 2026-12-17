@@ -204,3 +204,14 @@ def test_summarize_accepts_records_read_back_from_json():
     import json
     roundtrip = json.loads(json.dumps(RECORDS))
     assert summarize(roundtrip, ks=(1, 5)) == summarize(RECORDS, ks=(1, 5))
+
+
+def test_citation_check_ignores_indexing_inside_code():
+    text = "Use the first item [1].\n\n```python\nfirst = items[0]\nsecond = items[1]\n```\n\nOr `row[0]`."
+    assert citation_check(text, 5) == {"cited": True, "valid": True}
+    assert citation_check("```python\nx = a[0]\n```", 5) == {"cited": False, "valid": True}
+
+
+def test_is_idk_accepts_curly_apostrophe_and_missing_period():
+    assert is_idk(IDK.replace("'", "’"))
+    assert is_idk(IDK.rstrip("."))

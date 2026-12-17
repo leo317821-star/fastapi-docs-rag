@@ -25,7 +25,8 @@ EVAL_DIR = settings.processed_dir.parent / "eval"
 
 def git_sha() -> str:
     try:
-        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True,
+        # "-dirty" marks a run made with uncommitted code, which no commit reproduces
+        return subprocess.run(["git", "describe", "--always", "--dirty"], capture_output=True,
                               text=True, check=True).stdout.strip()
     except Exception:
         return "unknown"
@@ -68,10 +69,6 @@ def main() -> None:
     ap.add_argument("--retrieval-only", action="store_true")
     args = ap.parse_args()
 
-    from rag.embeddings import Embedder
-    from rag.generate import Generator
-    from rag.judge import Judge
-    from rag.pipeline import RAG
     from rag.store import PgStore
 
     p = settings.processed_dir
@@ -84,6 +81,18 @@ def main() -> None:
     own_texts = {f"{d}#{a}": t for (d, a), t in _section_index(docs, sections).items()}
 
     store = PgStore(settings.database_url)
+    try:
+        run(args, store, items, ranges, own_texts)
+    finally:
+        store.close()
+
+
+def run(args, store, items, ranges, own_texts) -> None:
+    from rag.embeddings import Embedder
+    from rag.generate import Generator
+    from rag.judge import Judge
+    from rag.pipeline import RAG
+
     n_chunks = store.count(settings.strategy)
     if not n_chunks:
         raise SystemExit(f"strategy {settings.strategy!r} is not indexed")
@@ -96,7 +105,6 @@ def main() -> None:
                                  ks=KS, generate=False) for it in items]
         s = summarize(records, KS)
         print_summary({"retrieval": s["retrieval"]}, KS)
-        store.close()
         return
 
     import anthropic
@@ -114,14 +122,13 @@ def main() -> None:
         flag = "ERR" if rec["error"] else ("IDK" if a and a["idk"] else "ok ")
         print(f"  {rec['id']} {flag} ${sum(rec['cost_usd'].values()):.4f}", flush=True)
 
+    config = {"strategy": settings.strategy, "chunks": n_chunks, "k": args.k,
+              "model": settings.model, "effort": settings.effort,
+              "judge_model": args.judge_model, "judge_effort": args.judge_effort}
     records = run_eval(items, rag, judge, out_path=out, k=args.k, ranges=ranges,
-                       own_texts=own_texts, ks=KS, progress=progress)
-    store.close()
+                       own_texts=own_texts, ks=KS, config=config, progress=progress)
     s = summarize(records, KS)
-    s["config"] = {"strategy": settings.strategy, "chunks": n_chunks, "k": args.k,
-                   "model": settings.model, "effort": settings.effort,
-                   "judge_model": args.judge_model, "judge_effort": args.judge_effort,
-                   "items": len(items), "git_sha": git_sha(),
+    s["config"] = {**config, "items": len(items), "git_sha": git_sha(),
                    "finished": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     s["cost_usd"] = {part: round(sum(r["cost_usd"].get(part, 0.0) for r in records), 4)
                      for part in ("generate", "judge")}
