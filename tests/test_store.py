@@ -112,3 +112,27 @@ def test_mismatched_lengths_rejected(store_fixture, request):
     store = request.getfixturevalue(store_fixture)
     with pytest.raises(ValueError):
         store.upsert_strategy(new_strategy(store), make_chunks(3), unit_vectors(2))
+
+
+@pytest.mark.db
+def test_fresh_database_works_without_explicit_schema_setup():
+    """A never-indexed database must answer count/search, not raise UndefinedTable."""
+    import psycopg
+    from psycopg.conninfo import conninfo_to_dict, make_conninfo
+
+    name = f"test_{uuid.uuid4().hex[:8]}"
+    try:
+        admin = psycopg.connect(settings.database_url, autocommit=True, connect_timeout=3)
+    except Exception as e:  # noqa: BLE001
+        pytest.skip(f"pgvector not reachable: {e}")
+    admin.execute(f"CREATE DATABASE {name}")
+    params = conninfo_to_dict(settings.database_url)
+    params["dbname"] = name
+    try:
+        store = PgStore(make_conninfo(**params))  # brand-new database, no ensure_schema() call
+        assert store.count("fixed-384") == 0
+        assert store.search(unit_vectors(1)[0], "fixed-384", k=5) == []
+        store.close()
+    finally:
+        admin.execute(f"DROP DATABASE {name} WITH (FORCE)")
+        admin.close()

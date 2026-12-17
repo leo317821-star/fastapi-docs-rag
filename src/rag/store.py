@@ -64,6 +64,7 @@ class PgStore:
         try:
             self._conn.execute("CREATE EXTENSION IF NOT EXISTS vector")
             register_vector(self._conn)
+            self.ensure_schema()  # idempotent: a never-indexed DB answers count/search, not UndefinedTable
         except Exception:
             self._conn.close()
             raise
