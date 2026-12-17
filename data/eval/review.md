@@ -12,7 +12,8 @@ For each question, check that it is natural, that the expected answer is right a
 - limit falls back to its default of 10
 - skip becomes 20 from the URL
 
-**Gold:** [tutorial/query-params#defaults](https://fastapi.tiangolo.com/tutorial/query-params/#defaults)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/query-params#defaults](https://fastapi.tiangolo.com/tutorial/query-params/#defaults)
 
 > `limit=10`: because that was the default value
 
@@ -26,7 +27,8 @@ For each question, check that it is natural, that the expected answer is right a
 - parameters not in the path are query parameters
 - a default of None makes it optional
 
-**Gold:** [tutorial/query-params#optional-parameters](https://fastapi.tiangolo.com/tutorial/query-params/#optional-parameters)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/query-params#optional-parameters](https://fastapi.tiangolo.com/tutorial/query-params/#optional-parameters)
 
 > you can declare optional query parameters, by setting their default to `None`
 
@@ -41,7 +43,8 @@ For each question, check that it is natural, that the expected answer is right a
 - 0, false, off, no are False
 - unrecognized values give a 422 error
 
-**Gold:** [tutorial/query-params#query-parameter-type-conversion](https://fastapi.tiangolo.com/tutorial/query-params/#query-parameter-type-conversion)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/query-params#query-parameter-type-conversion](https://fastapi.tiangolo.com/tutorial/query-params/#query-parameter-type-conversion)
 
 > http://127.0.0.1:8000/items/foo?short=yes
 > produces a `422` validation error
@@ -56,7 +59,8 @@ For each question, check that it is natural, that the expected answer is right a
 - path operations are matched in declaration order
 - /users/me must be declared first
 
-**Gold:** [tutorial/path-params#order-matters](https://fastapi.tiangolo.com/tutorial/path-params/#order-matters)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/path-params#order-matters](https://fastapi.tiangolo.com/tutorial/path-params/#order-matters)
 
 > Because *path operations* are evaluated in order
 
@@ -71,7 +75,8 @@ For each question, check that it is natural, that the expected answer is right a
 - annotate the path parameter with the enum class
 - the interactive docs list the allowed values
 
-**Gold:** [tutorial/path-params#predefined-values](https://fastapi.tiangolo.com/tutorial/path-params/#predefined-values), [tutorial/path-params#create-an-enum-class](https://fastapi.tiangolo.com/tutorial/path-params/#create-an-enum-class), [tutorial/path-params#check-the-docs](https://fastapi.tiangolo.com/tutorial/path-params/#check-the-docs)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/path-params#predefined-values](https://fastapi.tiangolo.com/tutorial/path-params/#predefined-values) or [tutorial/path-params#create-an-enum-class](https://fastapi.tiangolo.com/tutorial/path-params/#create-an-enum-class) or [tutorial/path-params#check-the-docs](https://fastapi.tiangolo.com/tutorial/path-params/#check-the-docs)
 
 > you can use a standard Python `Enum` (Enumeration)
 > Import `StrEnum` and create a subclass that inherits from it.
@@ -87,7 +92,8 @@ For each question, check that it is natural, that the expected answer is right a
 - it comes from Starlette
 - OpenAPI does not document it as containing a path
 
-**Gold:** [tutorial/path-params#path-convertor](https://fastapi.tiangolo.com/tutorial/path-params/#path-convertor), [tutorial/path-params#openapi-support](https://fastapi.tiangolo.com/tutorial/path-params/#openapi-support)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/path-params#path-convertor](https://fastapi.tiangolo.com/tutorial/path-params/#path-convertor) or [tutorial/path-params#openapi-support](https://fastapi.tiangolo.com/tutorial/path-params/#openapi-support)
 
 > /files/{file_path:path}
 
@@ -102,7 +108,8 @@ For each question, check that it is natural, that the expected answer is right a
 - FastAPI validates the type and returns an error
 - error type int_parsing
 
-**Gold:** [tutorial/path-params#data-validation](https://fastapi.tiangolo.com/tutorial/path-params/#data-validation)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/path-params#data-validation](https://fastapi.tiangolo.com/tutorial/path-params/#data-validation)
 
 > which is not an `int`
 
@@ -116,7 +123,8 @@ For each question, check that it is natural, that the expected answer is right a
 - POST is the most common
 - PUT, DELETE and PATCH also send data
 
-**Gold:** [tutorial/body#request-body](https://fastapi.tiangolo.com/tutorial/body/#request-body)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/body#request-body](https://fastapi.tiangolo.com/tutorial/body/#request-body)
 
 > you should use one of: `POST` (the most common), `PUT`, `DELETE` or `PATCH`
 
@@ -131,7 +139,8 @@ For each question, check that it is natural, that the expected answer is right a
 - singular types are query parameters
 - Pydantic models are the request body
 
-**Gold:** [tutorial/body#request-body-path-query-parameters](https://fastapi.tiangolo.com/tutorial/body/#request-body-path-query-parameters)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/body#request-body-path-query-parameters](https://fastapi.tiangolo.com/tutorial/body/#request-body-path-query-parameters)
 
 > it will be interpreted as a **query** parameter
 > it will be interpreted as a request **body**
@@ -146,7 +155,8 @@ For each question, check that it is natural, that the expected answer is right a
 - the body is validated against the model
 - the error points to where the data is wrong
 
-**Gold:** [tutorial/body#results](https://fastapi.tiangolo.com/tutorial/body/#results)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/body#results](https://fastapi.tiangolo.com/tutorial/body/#results)
 
 > If the data is invalid, it will return a nice and clear error
 
@@ -161,7 +171,8 @@ For each question, check that it is natural, that the expected answer is right a
 - min_length=3 and max_length=50
 - default None keeps it optional
 
-**Gold:** [tutorial/query-params-str-validations#add-more-validations](https://fastapi.tiangolo.com/tutorial/query-params-str-validations/#add-more-validations), [tutorial/query-params-str-validations#add-query-to-annotated-in-the-q-parameter](https://fastapi.tiangolo.com/tutorial/query-params-str-validations/#add-query-to-annotated-in-the-q-parameter)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/query-params-str-validations#add-more-validations](https://fastapi.tiangolo.com/tutorial/query-params-str-validations/#add-more-validations) or [tutorial/query-params-str-validations#add-query-to-annotated-in-the-q-parameter](https://fastapi.tiangolo.com/tutorial/query-params-str-validations/#add-query-to-annotated-in-the-q-parameter)
 
 > You can also add a parameter `min_length`:
 > set the parameter `max_length` to `50`
@@ -177,7 +188,8 @@ For each question, check that it is natural, that the expected answer is right a
 - use the function parameter default instead
 - it would be ambiguous
 
-**Gold:** [tutorial/query-params-str-validations#query-as-the-default-value-or-in-annotated](https://fastapi.tiangolo.com/tutorial/query-params-str-validations/#query-as-the-default-value-or-in-annotated)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/query-params-str-validations#query-as-the-default-value-or-in-annotated](https://fastapi.tiangolo.com/tutorial/query-params-str-validations/#query-as-the-default-value-or-in-annotated)
 
 > you cannot use the `default` parameter for `Query`
 
@@ -190,7 +202,8 @@ For each question, check that it is natural, that the expected answer is right a
 **Key facts:**
 - Annotated support arrived in 0.95.0
 
-**Gold:** [tutorial/query-params-str-validations#import-query-and-annotated](https://fastapi.tiangolo.com/tutorial/query-params-str-validations/#import-query-and-annotated)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/query-params-str-validations#import-query-and-annotated](https://fastapi.tiangolo.com/tutorial/query-params-str-validations/#import-query-and-annotated) or [tutorial/dependencies/index#create-a-dependency-or-dependable](https://fastapi.tiangolo.com/tutorial/dependencies/#create-a-dependency-or-dependable) or [tutorial/path-params-numeric-validations#import-path](https://fastapi.tiangolo.com/tutorial/path-params-numeric-validations/#import-path)
 
 > in version 0.95.0
 
@@ -204,7 +217,8 @@ For each question, check that it is natural, that the expected answer is right a
 - declare an output model without the password
 - FastAPI filters out fields not in the response model
 
-**Gold:** [tutorial/response-model#add-an-output-model](https://fastapi.tiangolo.com/tutorial/response-model/#add-an-output-model), [tutorial/response-model#return-type-and-data-filtering](https://fastapi.tiangolo.com/tutorial/response-model/#return-type-and-data-filtering)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/response-model#add-an-output-model](https://fastapi.tiangolo.com/tutorial/response-model/#add-an-output-model) or [tutorial/response-model#return-type-and-data-filtering](https://fastapi.tiangolo.com/tutorial/response-model/#return-type-and-data-filtering)
 
 > We can instead create an input model with the plaintext password and an output model without it:
 
@@ -217,7 +231,8 @@ For each question, check that it is natural, that the expected answer is right a
 **Key facts:**
 - response_model wins over the return type
 
-**Gold:** [tutorial/response-model#response-model-priority](https://fastapi.tiangolo.com/tutorial/response-model/#response-model-priority)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/response-model#response-model-priority](https://fastapi.tiangolo.com/tutorial/response-model/#response-model-priority)
 
 > the `response_model` will take priority and be used by FastAPI
 
@@ -231,7 +246,8 @@ For each question, check that it is natural, that the expected answer is right a
 - use response_model_exclude_unset=True
 - it goes in the path operation decorator
 
-**Gold:** [tutorial/response-model#use-the-response-model-exclude-unset-parameter](https://fastapi.tiangolo.com/tutorial/response-model/#use-the-response-model-exclude-unset-parameter)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/response-model#use-the-response-model-exclude-unset-parameter](https://fastapi.tiangolo.com/tutorial/response-model/#use-the-response-model-exclude-unset-parameter) or [tutorial/response-model#response-model-encoding-parameters](https://fastapi.tiangolo.com/tutorial/response-model/#response-model-encoding-parameters)
 
 > `response_model_exclude_unset=True`
 
@@ -244,7 +260,8 @@ For each question, check that it is natural, that the expected answer is right a
 **Key facts:**
 - explicitly set values are included even if equal to the default
 
-**Gold:** [tutorial/response-model#data-with-the-same-values-as-the-defaults](https://fastapi.tiangolo.com/tutorial/response-model/#data-with-the-same-values-as-the-defaults)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/response-model#data-with-the-same-values-as-the-defaults](https://fastapi.tiangolo.com/tutorial/response-model/#data-with-the-same-values-as-the-defaults)
 
 > they were set explicitly (instead of taken from the defaults)
 
@@ -267,7 +284,8 @@ For each question, check that it is natural, that the expected answer is right a
 - FastAPI's detail accepts any JSON-able data
 - Starlette's detail only accepts strings
 
-**Gold:** [tutorial/handling-errors#fastapis-httpexception-vs-starlettes-httpexception](https://fastapi.tiangolo.com/tutorial/handling-errors/#fastapis-httpexception-vs-starlettes-httpexception)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/handling-errors#fastapis-httpexception-vs-starlettes-httpexception](https://fastapi.tiangolo.com/tutorial/handling-errors/#fastapis-httpexception-vs-starlettes-httpexception)
 
 > accepts any JSON-able data for the `detail` field
 
@@ -281,7 +299,8 @@ For each question, check that it is natural, that the expected answer is right a
 - FastAPI raises RequestValidationError for invalid data
 - override it with @app.exception_handler(RequestValidationError)
 
-**Gold:** [tutorial/handling-errors#override-request-validation-exceptions](https://fastapi.tiangolo.com/tutorial/handling-errors/#override-request-validation-exceptions)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/handling-errors#override-request-validation-exceptions](https://fastapi.tiangolo.com/tutorial/handling-errors/#override-request-validation-exceptions) or [tutorial/handling-errors#use-the-requestvalidationerror-body](https://fastapi.tiangolo.com/tutorial/handling-errors/#use-the-requestvalidationerror-body) or [tutorial/handling-errors#reuse-fastapis-exception-handlers](https://fastapi.tiangolo.com/tutorial/handling-errors/#reuse-fastapis-exception-handlers)
 
 > use it with `@app.exception_handler(RequestValidationError)`
 
@@ -296,7 +315,8 @@ For each question, check that it is natural, that the expected answer is right a
 - Argon2 is the recommended algorithm
 - one function hashes, another verifies against the stored hash
 
-**Gold:** [tutorial/security/oauth2-jwt#hash-and-verify-the-passwords](https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/#hash-and-verify-the-passwords), [tutorial/security/oauth2-jwt#install-pwdlib](https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/#install-pwdlib)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/security/oauth2-jwt#hash-and-verify-the-passwords](https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/#hash-and-verify-the-passwords) or [tutorial/security/oauth2-jwt#install-pwdlib](https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/#install-pwdlib)
 
 > Create a PasswordHash instance with recommended settings
 > The recommended algorithm is "Argon2".
@@ -311,7 +331,8 @@ For each question, check that it is natural, that the expected answer is right a
 - JWTs are not encrypted
 - they are signed so you can verify the issuer
 
-**Gold:** [tutorial/security/oauth2-jwt#about-jwt](https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/#about-jwt)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/security/oauth2-jwt#about-jwt](https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/#about-jwt)
 
 > It is not encrypted, so, anyone could recover the information from the contents.
 
@@ -325,7 +346,9 @@ For each question, check that it is natural, that the expected answer is right a
 - by default exit code runs after the response
 - scope="function" closes it before the response is sent
 
-**Gold:** [tutorial/dependencies/dependencies-with-yield#a-database-dependency-with-yield](https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/#a-database-dependency-with-yield), [tutorial/dependencies/dependencies-with-yield#early-exit-and-scope](https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/#early-exit-and-scope)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/dependencies/dependencies-with-yield#a-database-dependency-with-yield](https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/#a-database-dependency-with-yield)
+2. [tutorial/dependencies/dependencies-with-yield#early-exit-and-scope](https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/#early-exit-and-scope) or [advanced/advanced-dependencies#dependencies-with-yield-and-scope](https://fastapi.tiangolo.com/advanced/advanced-dependencies/#dependencies-with-yield-and-scope)
 
 > The code following the `yield` statement is executed after the response:
 > `Depends(scope="function")`
@@ -341,7 +364,8 @@ For each question, check that it is natural, that the expected answer is right a
 - FastAPI cannot notice the swallowed exception
 - re-raise the original exception
 
-**Gold:** [tutorial/dependencies/dependencies-with-yield#dependencies-with-yield-and-except](https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/#dependencies-with-yield-and-except), [tutorial/dependencies/dependencies-with-yield#always-raise-in-dependencies-with-yield-and-except](https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/#always-raise-in-dependencies-with-yield-and-except)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/dependencies/dependencies-with-yield#dependencies-with-yield-and-except](https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/#dependencies-with-yield-and-except) or [tutorial/dependencies/dependencies-with-yield#always-raise-in-dependencies-with-yield-and-except](https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/#always-raise-in-dependencies-with-yield-and-except)
 
 > FastAPI won't be able to notice there was an exception
 > **you should re-raise the original exception**
@@ -357,7 +381,8 @@ For each question, check that it is natural, that the expected answer is right a
 - it is called once at startup and shared
 - cleanup after yield runs at shutdown
 
-**Gold:** [tutorial/dependencies/dependencies-with-yield#lifespan-dependencies](https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/#lifespan-dependencies)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/dependencies/dependencies-with-yield#lifespan-dependencies](https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/#lifespan-dependencies) or [advanced/lifespan#lifespan-dependencies](https://fastapi.tiangolo.com/advanced/lifespan/#lifespan-dependencies) or [advanced/lifespan#share-an-http-client-across-requests](https://fastapi.tiangolo.com/advanced/lifespan/#share-an-http-client-across-requests) or [advanced/lifespan#choose-what-runs-at-startup](https://fastapi.tiangolo.com/advanced/lifespan/#choose-what-runs-at-startup)
 
 > FastAPI calls the dependency once at startup
 
@@ -371,7 +396,8 @@ For each question, check that it is natural, that the expected answer is right a
 - origin = protocol + domain + port
 - a different port is a different origin
 
-**Gold:** [tutorial/cors#origin](https://fastapi.tiangolo.com/tutorial/cors/#origin)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/cors#origin](https://fastapi.tiangolo.com/tutorial/cors/#origin)
 
 > An origin is the combination of protocol (`http`, `https`), domain
 
@@ -385,7 +411,8 @@ For each question, check that it is natural, that the expected answer is right a
 - the "*" wildcard excludes credentialed requests
 - specify allowed origins explicitly
 
-**Gold:** [tutorial/cors#wildcards](https://fastapi.tiangolo.com/tutorial/cors/#wildcards)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/cors#wildcards](https://fastapi.tiangolo.com/tutorial/cors/#wildcards)
 
 > excluding everything that involves credentials
 
@@ -400,7 +427,8 @@ For each question, check that it is natural, that the expected answer is right a
 - list the frontend origin in the allowed origins
 - a different port is a different origin
 
-**Gold:** [tutorial/cors#use-corsmiddleware](https://fastapi.tiangolo.com/tutorial/cors/#use-corsmiddleware), [tutorial/cors#origin](https://fastapi.tiangolo.com/tutorial/cors/#origin)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/cors#use-corsmiddleware](https://fastapi.tiangolo.com/tutorial/cors/#use-corsmiddleware) or [tutorial/cors#origin](https://fastapi.tiangolo.com/tutorial/cors/#origin)
 
 > using the `CORSMiddleware`
 
@@ -415,7 +443,8 @@ For each question, check that it is natural, that the expected answer is right a
 - use .add_task() with the function and its arguments
 - it runs after the response
 
-**Gold:** [tutorial/background-tasks#using-backgroundtasks](https://fastapi.tiangolo.com/tutorial/background-tasks/#using-backgroundtasks), [tutorial/background-tasks#add-the-background-task](https://fastapi.tiangolo.com/tutorial/background-tasks/#add-the-background-task)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/background-tasks#using-backgroundtasks](https://fastapi.tiangolo.com/tutorial/background-tasks/#using-backgroundtasks) or [tutorial/background-tasks#add-the-background-task](https://fastapi.tiangolo.com/tutorial/background-tasks/#add-the-background-task)
 
 > with the method `.add_task()`
 
@@ -429,7 +458,8 @@ For each question, check that it is natural, that the expected answer is right a
 - BackgroundTasks runs in the same process
 - use a tool like Celery for heavy work
 
-**Gold:** [tutorial/background-tasks#caveat](https://fastapi.tiangolo.com/tutorial/background-tasks/#caveat)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/background-tasks#caveat](https://fastapi.tiangolo.com/tutorial/background-tasks/#caveat)
 
 > other bigger tools like [Celery](https://docs.celeryq.dev)
 
@@ -443,7 +473,9 @@ For each question, check that it is natural, that the expected answer is right a
 - python-multipart must be installed
 - import File and UploadFile
 
-**Gold:** [tutorial/request-files#request-files](https://fastapi.tiangolo.com/tutorial/request-files/#request-files), [tutorial/request-files#import-file](https://fastapi.tiangolo.com/tutorial/request-files/#import-file)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/request-files#request-files](https://fastapi.tiangolo.com/tutorial/request-files/#request-files)
+2. [tutorial/request-files#import-file](https://fastapi.tiangolo.com/tutorial/request-files/#import-file)
 
 > first install [`python-multipart`]
 > Import `File` and `UploadFile` from `fastapi`:
@@ -459,7 +491,8 @@ For each question, check that it is natural, that the expected answer is right a
 - large files are stored on disk instead of all in memory
 - it exposes filename and content_type
 
-**Gold:** [tutorial/request-files#file-parameters-with-uploadfile](https://fastapi.tiangolo.com/tutorial/request-files/#file-parameters-with-uploadfile)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/request-files#file-parameters-with-uploadfile](https://fastapi.tiangolo.com/tutorial/request-files/#file-parameters-with-uploadfile)
 
 > after passing this limit it will be stored on disk
 
@@ -472,7 +505,8 @@ For each question, check that it is natural, that the expected answer is right a
 **Key facts:**
 - declare list[UploadFile] or list[bytes]
 
-**Gold:** [tutorial/request-files#multiple-file-uploads](https://fastapi.tiangolo.com/tutorial/request-files/#multiple-file-uploads)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/request-files#multiple-file-uploads](https://fastapi.tiangolo.com/tutorial/request-files/#multiple-file-uploads)
 
 > declare a list of `bytes` or `UploadFile`
 
@@ -480,14 +514,15 @@ For each question, check that it is natural, that the expected answer is right a
 
 **Q:** How do I write pytest tests that call my API endpoints without running a server?
 
-**Expected:** Install httpx, create a TestClient(app), and write test_ functions that call client.get/post and assert on the response like with requests.
+**Expected:** Install httpx, create a TestClient by passing it your app, and write test_ functions that use the client the same way as with httpx and assert on the responses; tests are normal def functions without await.
 
 **Key facts:**
 - use TestClient from Starlette/FastAPI
 - it requires httpx
 - test functions start with test_
 
-**Gold:** [tutorial/testing#using-testclient](https://fastapi.tiangolo.com/tutorial/testing/#using-testclient)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/testing#using-testclient](https://fastapi.tiangolo.com/tutorial/testing/#using-testclient)
 
 > Create a `TestClient` by passing your **FastAPI** application to it.
 
@@ -495,13 +530,14 @@ For each question, check that it is natural, that the expected answer is right a
 
 **Q:** I'm coming from Flask. What does FastAPI use in place of Blueprints to split routes across files?
 
-**Expected:** APIRouter, which works like a mini FastAPI class with the same options, included in the app with app.include_router().
+**Expected:** APIRouter, which you can think of as a mini FastAPI class: it supports the same options (parameters, responses, dependencies, tags).
 
 **Key facts:**
 - APIRouter is the equivalent of Blueprints
 - it supports the same options as FastAPI
 
-**Gold:** [tutorial/bigger-applications#bigger-applications-multiple-files](https://fastapi.tiangolo.com/tutorial/bigger-applications/#bigger-applications-multiple-files), [tutorial/bigger-applications#path-operations-with-apirouter](https://fastapi.tiangolo.com/tutorial/bigger-applications/#path-operations-with-apirouter)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/bigger-applications#bigger-applications-multiple-files](https://fastapi.tiangolo.com/tutorial/bigger-applications/#bigger-applications-multiple-files) or [tutorial/bigger-applications#path-operations-with-apirouter](https://fastapi.tiangolo.com/tutorial/bigger-applications/#path-operations-with-apirouter)
 
 > this would be the equivalent of Flask's Blueprints
 > You can think of `APIRouter` as a "mini `FastAPI`" class.
@@ -516,7 +552,8 @@ For each question, check that it is natural, that the expected answer is right a
 - include the same router several times
 - use a different prefix each time
 
-**Gold:** [tutorial/bigger-applications#include-the-same-router-multiple-times-with-different-prefix](https://fastapi.tiangolo.com/tutorial/bigger-applications/#include-the-same-router-multiple-times-with-different-prefix)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/bigger-applications#include-the-same-router-multiple-times-with-different-prefix](https://fastapi.tiangolo.com/tutorial/bigger-applications/#include-the-same-router-multiple-times-with-different-prefix)
 
 > multiple times with the *same* router using different prefixes
 
@@ -532,7 +569,9 @@ For each question, check that it is natural, that the expected answer is right a
 - individual routes can add more tags and responses
 - the prefix must not end with a slash
 
-**Gold:** [tutorial/bigger-applications#another-module-with-apirouter](https://fastapi.tiangolo.com/tutorial/bigger-applications/#another-module-with-apirouter), [tutorial/bigger-applications#add-some-custom-tags-responses-and-dependencies](https://fastapi.tiangolo.com/tutorial/bigger-applications/#add-some-custom-tags-responses-and-dependencies)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/bigger-applications#another-module-with-apirouter](https://fastapi.tiangolo.com/tutorial/bigger-applications/#another-module-with-apirouter)
+2. [tutorial/bigger-applications#add-some-custom-tags-responses-and-dependencies](https://fastapi.tiangolo.com/tutorial/bigger-applications/#add-some-custom-tags-responses-and-dependencies)
 
 > we can add it to the `APIRouter`
 > But we can still add _more_ `tags`
@@ -547,7 +586,8 @@ For each question, check that it is natural, that the expected answer is right a
 - both modules define a variable called router
 - importing them directly would cause a name collision
 
-**Gold:** [tutorial/bigger-applications#avoid-name-collisions](https://fastapi.tiangolo.com/tutorial/bigger-applications/#avoid-name-collisions)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/bigger-applications#avoid-name-collisions](https://fastapi.tiangolo.com/tutorial/bigger-applications/#avoid-name-collisions)
 
 > the `router` from `users` would overwrite the one from `items`
 
@@ -561,7 +601,8 @@ For each question, check that it is natural, that the expected answer is right a
 - configure [tool.fastapi] entrypoint in pyproject.toml
 - the value is app.main:app
 
-**Gold:** [tutorial/bigger-applications#configure-the-entrypoint-in-pyproject-toml](https://fastapi.tiangolo.com/tutorial/bigger-applications/#configure-the-entrypoint-in-pyproject-toml)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/bigger-applications#configure-the-entrypoint-in-pyproject-toml](https://fastapi.tiangolo.com/tutorial/bigger-applications/#configure-the-entrypoint-in-pyproject-toml) or [fastapi-cli#configure-the-app-entrypoint-in-pyproject-toml](https://fastapi.tiangolo.com/fastapi-cli/#configure-the-app-entrypoint-in-pyproject-toml)
 
 > entrypoint = "app.main:app"
 
@@ -576,7 +617,8 @@ For each question, check that it is natural, that the expected answer is right a
 - use a lifespan dependency with yield
 - passing lifespan makes FastAPI skip event handlers
 
-**Gold:** [advanced/lifespan#alternative-events-deprecated](https://fastapi.tiangolo.com/advanced/lifespan/#alternative-events-deprecated)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [advanced/lifespan#alternative-events-deprecated](https://fastapi.tiangolo.com/advanced/lifespan/#alternative-events-deprecated)
 
 > decorators are deprecated
 
@@ -591,7 +633,9 @@ For each question, check that it is natural, that the expected answer is right a
 - mounted sub-applications have their own lifespan
 - the main app start does not run the sub-app lifespan
 
-**Gold:** [advanced/lifespan#choose-what-runs-at-startup](https://fastapi.tiangolo.com/advanced/lifespan/#choose-what-runs-at-startup), [advanced/lifespan#included-routers-and-mounted-applications](https://fastapi.tiangolo.com/advanced/lifespan/#included-routers-and-mounted-applications)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [advanced/lifespan#choose-what-runs-at-startup](https://fastapi.tiangolo.com/advanced/lifespan/#choose-what-runs-at-startup)
+2. [advanced/lifespan#included-routers-and-mounted-applications](https://fastapi.tiangolo.com/advanced/lifespan/#included-routers-and-mounted-applications)
 
 > each worker has its own client
 > Starting the main application runs only the main application's lifespan.
@@ -607,7 +651,8 @@ For each question, check that it is natural, that the expected answer is right a
 - use scope="lifespan"
 - it runs before serving requests
 
-**Gold:** [advanced/lifespan#run-a-dependency-for-the-whole-application](https://fastapi.tiangolo.com/advanced/lifespan/#run-a-dependency-for-the-whole-application)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [advanced/lifespan#run-a-dependency-for-the-whole-application](https://fastapi.tiangolo.com/advanced/lifespan/#run-a-dependency-for-the-whole-application) or [tutorial/sql-databases#create-database-tables-on-startup](https://fastapi.tiangolo.com/tutorial/sql-databases/#create-database-tables-on-startup)
 
 > app = FastAPI(dependencies=[Depends(create_db_and_tables, scope="lifespan")])
 
@@ -615,12 +660,13 @@ For each question, check that it is natural, that the expected answer is right a
 
 **Q:** When I read a port number from an environment variable in Python, what type do I get?
 
-**Expected:** Always a str; environment variables only hold text, so any conversion must happen in code (e.g. with Pydantic Settings).
+**Expected:** Always a str; environment variables only hold text, so any conversion to another type has to be done in your code.
 
 **Key facts:**
 - environment variables are always strings
 
-**Gold:** [advanced/settings#types-and-validation](https://fastapi.tiangolo.com/advanced/settings/#types-and-validation)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [advanced/settings#types-and-validation](https://fastapi.tiangolo.com/advanced/settings/#types-and-validation)
 
 > any value read in Python from an environment variable will be a `str`
 
@@ -635,10 +681,14 @@ For each question, check that it is natural, that the expected answer is right a
 - subclass BaseSettings
 - set env_file in model_config
 
-**Gold:** [advanced/settings#install-pydantic-settings](https://fastapi.tiangolo.com/advanced/settings/#install-pydantic-settings), [advanced/settings#create-the-settings-object](https://fastapi.tiangolo.com/advanced/settings/#create-the-settings-object), [advanced/settings#read-settings-from-env](https://fastapi.tiangolo.com/advanced/settings/#read-settings-from-env)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [advanced/settings#install-pydantic-settings](https://fastapi.tiangolo.com/advanced/settings/#install-pydantic-settings)
+2. [advanced/settings#create-the-settings-object](https://fastapi.tiangolo.com/advanced/settings/#create-the-settings-object)
+3. [advanced/settings#read-settings-from-env](https://fastapi.tiangolo.com/advanced/settings/#read-settings-from-env)
 
 > Import `BaseSettings` from Pydantic and create a sub-class
 > Here we define the config `env_file` inside of your Pydantic `Settings` class
+> Add the `pydantic-settings` package to your project:
 
 ### q045 · factual · medium
 
@@ -650,7 +700,8 @@ For each question, check that it is natural, that the expected answer is right a
 - reading the file is slow
 - lru_cache returns the same object after the first call
 
-**Gold:** [advanced/settings#creating-the-settings-only-once-with-lru-cache](https://fastapi.tiangolo.com/advanced/settings/#creating-the-settings-only-once-with-lru-cache)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [advanced/settings#creating-the-settings-only-once-with-lru-cache](https://fastapi.tiangolo.com/advanced/settings/#creating-the-settings-only-once-with-lru-cache)
 
 > Reading a file from disk is normally a costly (slow) operation
 
@@ -664,7 +715,9 @@ For each question, check that it is natural, that the expected answer is right a
 - provide settings via a dependency
 - override that dependency in tests
 
-**Gold:** [advanced/settings#settings-in-a-dependency](https://fastapi.tiangolo.com/advanced/settings/#settings-in-a-dependency), [advanced/settings#settings-and-testing](https://fastapi.tiangolo.com/advanced/settings/#settings-and-testing)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [advanced/settings#settings-in-a-dependency](https://fastapi.tiangolo.com/advanced/settings/#settings-in-a-dependency)
+2. [advanced/settings#settings-and-testing](https://fastapi.tiangolo.com/advanced/settings/#settings-and-testing) or [advanced/testing-dependencies#use-the-app-dependency-overrides-attribute](https://fastapi.tiangolo.com/advanced/testing-dependencies/#use-the-app-dependency-overrides-attribute)
 
 > it's very easy to override a dependency with your own custom settings
 > creating a dependency override for `get_settings`
@@ -679,7 +732,8 @@ For each question, check that it is natural, that the expected answer is right a
 - background tasks run after returning the response
 - use BackgroundTasks.add_task
 
-**Gold:** [tutorial/background-tasks#background-tasks](https://fastapi.tiangolo.com/tutorial/background-tasks/#background-tasks), [tutorial/background-tasks#add-the-background-task](https://fastapi.tiangolo.com/tutorial/background-tasks/#add-the-background-task)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [tutorial/background-tasks#background-tasks](https://fastapi.tiangolo.com/tutorial/background-tasks/#background-tasks) or [tutorial/background-tasks#add-the-background-task](https://fastapi.tiangolo.com/tutorial/background-tasks/#add-the-background-task)
 
 > You can define background tasks to be run *after* returning a response.
 
@@ -716,7 +770,8 @@ For each question, check that it is natural, that the expected answer is right a
 **Key facts:**
 - the default is 307 Temporary Redirect
 
-**Gold:** [advanced/custom-response#redirectresponse](https://fastapi.tiangolo.com/advanced/custom-response/#redirectresponse)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [advanced/custom-response#redirectresponse](https://fastapi.tiangolo.com/advanced/custom-response/#redirectresponse)
 
 > Uses a 307 status code (Temporary Redirect) by default.
 
@@ -731,7 +786,8 @@ For each question, check that it is natural, that the expected answer is right a
 - pass it as response_class in the decorator
 - response_class defines the media type
 
-**Gold:** [advanced/custom-response#html-response](https://fastapi.tiangolo.com/advanced/custom-response/#html-response)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [advanced/custom-response#html-response](https://fastapi.tiangolo.com/advanced/custom-response/#html-response)
 
 > Pass `HTMLResponse` as the parameter `response_class` of your *path operation decorator*.
 
@@ -746,7 +802,9 @@ For each question, check that it is natural, that the expected answer is right a
 - do not declare a response_class
 - Pydantic serializes without intermediate steps
 
-**Gold:** [advanced/custom-response#json-performance](https://fastapi.tiangolo.com/advanced/custom-response/#json-performance), [advanced/custom-response#orjson-or-response-model](https://fastapi.tiangolo.com/advanced/custom-response/#orjson-or-response-model)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [advanced/custom-response#json-performance](https://fastapi.tiangolo.com/advanced/custom-response/#json-performance)
+2. [advanced/custom-response#orjson-or-response-model](https://fastapi.tiangolo.com/advanced/custom-response/#orjson-or-response-model)
 
 > and don't declare a `response_class` in the *path operation decorator*
 > than an `orjson` response
@@ -761,7 +819,8 @@ For each question, check that it is natural, that the expected answer is right a
 - use default_response_class
 - it can be set on FastAPI or APIRouter
 
-**Gold:** [advanced/custom-response#default-response-class](https://fastapi.tiangolo.com/advanced/custom-response/#default-response-class)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [advanced/custom-response#default-response-class](https://fastapi.tiangolo.com/advanced/custom-response/#default-response-class)
 
 > The parameter that defines this is `default_response_class`.
 
@@ -775,7 +834,8 @@ For each question, check that it is natural, that the expected answer is right a
 - returned Response objects bypass response_model conversion
 - documentation is not generated automatically for them
 
-**Gold:** [advanced/custom-response#custom-response-html-stream-file-others](https://fastapi.tiangolo.com/advanced/custom-response/#custom-response-html-stream-file-others)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [advanced/custom-response#custom-response-html-stream-file-others](https://fastapi.tiangolo.com/advanced/custom-response/#custom-response-html-stream-file-others)
 
 > the data won't be automatically converted (even if you declare a `response_model`)
 
@@ -789,7 +849,8 @@ For each question, check that it is natural, that the expected answer is right a
 - use HTTPSRedirectMiddleware
 - http and ws requests are redirected to https/wss
 
-**Gold:** [advanced/middleware#httpsredirectmiddleware](https://fastapi.tiangolo.com/advanced/middleware/#httpsredirectmiddleware)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [advanced/middleware#httpsredirectmiddleware](https://fastapi.tiangolo.com/advanced/middleware/#httpsredirectmiddleware)
 
 > Any incoming request to `http` or `ws` will be redirected to the secure scheme instead.
 
@@ -803,7 +864,8 @@ For each question, check that it is natural, that the expected answer is right a
 - it guards against HTTP Host header attacks
 - allowed_hosts supports wildcards like *.example.com
 
-**Gold:** [advanced/middleware#trustedhostmiddleware](https://fastapi.tiangolo.com/advanced/middleware/#trustedhostmiddleware)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [advanced/middleware#trustedhostmiddleware](https://fastapi.tiangolo.com/advanced/middleware/#trustedhostmiddleware)
 
 > in order to guard against HTTP Host Header attacks
 > Wildcard domains such as `*.example.com`
@@ -819,7 +881,8 @@ For each question, check that it is natural, that the expected answer is right a
 - it applies when Accept-Encoding includes gzip
 - minimum_size skips small responses
 
-**Gold:** [advanced/middleware#gzipmiddleware](https://fastapi.tiangolo.com/advanced/middleware/#gzipmiddleware)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [advanced/middleware#gzipmiddleware](https://fastapi.tiangolo.com/advanced/middleware/#gzipmiddleware)
 
 > Handles GZip responses for any request that includes `"gzip"` in the `Accept-Encoding` header.
 
@@ -833,7 +896,8 @@ For each question, check that it is natural, that the expected answer is right a
 - receive raises WebSocketDisconnect on close
 - catch the exception to handle it
 
-**Gold:** [advanced/websockets#handling-disconnections-and-multiple-clients](https://fastapi.tiangolo.com/advanced/websockets/#handling-disconnections-and-multiple-clients)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [advanced/websockets#handling-disconnections-and-multiple-clients](https://fastapi.tiangolo.com/advanced/websockets/#handling-disconnections-and-multiple-clients)
 
 > will raise a `WebSocketDisconnect` exception
 
@@ -847,7 +911,8 @@ For each question, check that it is natural, that the expected answer is right a
 - Depends, Query, Header, etc. work in WebSocket endpoints
 - raise WebSocketException instead of HTTPException
 
-**Gold:** [advanced/websockets#using-depends-and-others](https://fastapi.tiangolo.com/advanced/websockets/#using-depends-and-others)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [advanced/websockets#using-depends-and-others](https://fastapi.tiangolo.com/advanced/websockets/#using-depends-and-others)
 
 > They work the same way as for other FastAPI endpoints/*path operations*:
 > instead we raise a `WebSocketException`
@@ -863,7 +928,9 @@ For each question, check that it is natural, that the expected answer is right a
 - enable trust with --forwarded-allow-ips
 - redirects then use the public https URL
 
-**Gold:** [advanced/behind-a-proxy#enable-proxy-forwarded-headers](https://fastapi.tiangolo.com/advanced/behind-a-proxy/#enable-proxy-forwarded-headers), [advanced/behind-a-proxy#redirects-with-https](https://fastapi.tiangolo.com/advanced/behind-a-proxy/#redirects-with-https), [advanced/behind-a-proxy#how-proxy-forwarded-headers-work](https://fastapi.tiangolo.com/advanced/behind-a-proxy/#how-proxy-forwarded-headers-work)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [advanced/behind-a-proxy#enable-proxy-forwarded-headers](https://fastapi.tiangolo.com/advanced/behind-a-proxy/#enable-proxy-forwarded-headers) or [advanced/behind-a-proxy#how-proxy-forwarded-headers-work](https://fastapi.tiangolo.com/advanced/behind-a-proxy/#how-proxy-forwarded-headers-work) or [deployment/https#proxy-forwarded-headers](https://fastapi.tiangolo.com/deployment/https/#proxy-forwarded-headers)
+2. [advanced/behind-a-proxy#redirects-with-https](https://fastapi.tiangolo.com/advanced/behind-a-proxy/#redirects-with-https)
 
 > You can start FastAPI CLI with the *CLI Option* `--forwarded-allow-ips`
 > it could redirect to `http://localhost:8000/items/`
@@ -877,9 +944,9 @@ For each question, check that it is natural, that the expected answer is right a
 **Key facts:**
 - use the --root-path option
 - root_path comes from the ASGI spec
-- docs accessed directly without the prefix won't work
 
-**Gold:** [advanced/behind-a-proxy#proxy-with-a-stripped-path-prefix](https://fastapi.tiangolo.com/advanced/behind-a-proxy/#proxy-with-a-stripped-path-prefix), [advanced/behind-a-proxy#providing-the-root-path](https://fastapi.tiangolo.com/advanced/behind-a-proxy/#providing-the-root-path)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [advanced/behind-a-proxy#proxy-with-a-stripped-path-prefix](https://fastapi.tiangolo.com/advanced/behind-a-proxy/#proxy-with-a-stripped-path-prefix) or [advanced/behind-a-proxy#providing-the-root-path](https://fastapi.tiangolo.com/advanced/behind-a-proxy/#providing-the-root-path)
 
 > you can configure the server with `fastapi run --root-path`
 
@@ -893,7 +960,8 @@ For each question, check that it is natural, that the expected answer is right a
 - use app.dependency_overrides
 - key is the original dependency, value is the override
 
-**Gold:** [advanced/testing-dependencies#use-the-app-dependency-overrides-attribute](https://fastapi.tiangolo.com/advanced/testing-dependencies/#use-the-app-dependency-overrides-attribute), [advanced/testing-dependencies#use-cases-external-service](https://fastapi.tiangolo.com/advanced/testing-dependencies/#use-cases-external-service)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [advanced/testing-dependencies#use-the-app-dependency-overrides-attribute](https://fastapi.tiangolo.com/advanced/testing-dependencies/#use-the-app-dependency-overrides-attribute) or [advanced/testing-dependencies#use-cases-external-service](https://fastapi.tiangolo.com/advanced/testing-dependencies/#use-cases-external-service) or [advanced/settings#settings-and-testing](https://fastapi.tiangolo.com/advanced/settings/#settings-and-testing) or [advanced/testing-lifespan#test-with-a-fixed-github-response](https://fastapi.tiangolo.com/advanced/testing-lifespan/#test-with-a-fixed-github-response)
 
 > your **FastAPI** application has an attribute `app.dependency_overrides`, it is a simple `dict`.
 
@@ -901,14 +969,16 @@ For each question, check that it is natural, that the expected answer is right a
 
 **Q:** How can I allow 100 MB uploads on one endpoint while keeping a small body limit everywhere else, and do the URL and headers count toward that limit?
 
-**Expected:** Set max_body_size (in bytes) on the FastAPI app, and a larger max_body_size on that single path operation (or router/include_router). The limit covers the whole request body, including all files and form fields, but not the URL or headers.
+**Expected:** Set max_body_size (in bytes) when creating the FastAPI app and a different max_body_size on that single path operation (or on an APIRouter). The limit covers the whole request body, including all files and form fields, but not the URL or headers.
 
 **Key facts:**
 - max_body_size on the app sets the default
 - a path operation can declare its own limit
 - the whole body counts, URL and headers don't
 
-**Gold:** [advanced/request-body-limits#request-body-limits](https://fastapi.tiangolo.com/advanced/request-body-limits/#request-body-limits), [advanced/request-body-limits#what-counts-toward-the-limit](https://fastapi.tiangolo.com/advanced/request-body-limits/#what-counts-toward-the-limit)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [advanced/request-body-limits#request-body-limits](https://fastapi.tiangolo.com/advanced/request-body-limits/#request-body-limits)
+2. [advanced/request-body-limits#what-counts-toward-the-limit](https://fastapi.tiangolo.com/advanced/request-body-limits/#what-counts-toward-the-limit)
 
 > You can set `max_body_size` in bytes when you create your `FastAPI` app.
 > The URL and request headers are outside the body.
@@ -924,7 +994,10 @@ For each question, check that it is natural, that the expected answer is right a
 - it protects against CSRF
 - strict_content_type=False disables it
 
-**Gold:** [advanced/strict-content-type#strict-content-type-checking](https://fastapi.tiangolo.com/advanced/strict-content-type/#strict-content-type-checking), [advanced/strict-content-type#csrf-risk](https://fastapi.tiangolo.com/advanced/strict-content-type/#csrf-risk), [advanced/strict-content-type#allowing-requests-without-content-type](https://fastapi.tiangolo.com/advanced/strict-content-type/#allowing-requests-without-content-type)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [advanced/strict-content-type#strict-content-type-checking](https://fastapi.tiangolo.com/advanced/strict-content-type/#strict-content-type-checking)
+2. [advanced/strict-content-type#csrf-risk](https://fastapi.tiangolo.com/advanced/strict-content-type/#csrf-risk)
+3. [advanced/strict-content-type#allowing-requests-without-content-type](https://fastapi.tiangolo.com/advanced/strict-content-type/#allowing-requests-without-content-type)
 
 > only when the `Content-Type` header indicates JSON
 > **cross-site request forgery (CSRF)**
@@ -941,7 +1014,8 @@ For each question, check that it is natural, that the expected answer is right a
 - set its status_code
 - return data normally so response_model still filters it
 
-**Gold:** [advanced/response-change-status-code#use-a-response-parameter](https://fastapi.tiangolo.com/advanced/response-change-status-code/#use-a-response-parameter), [advanced/response-change-status-code#use-case](https://fastapi.tiangolo.com/advanced/response-change-status-code/#use-case)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [advanced/response-change-status-code#use-a-response-parameter](https://fastapi.tiangolo.com/advanced/response-change-status-code/#use-a-response-parameter) or [advanced/response-change-status-code#use-case](https://fastapi.tiangolo.com/advanced/response-change-status-code/#use-case)
 
 > You can declare a parameter of type `Response` in your *path operation function*
 
@@ -956,7 +1030,8 @@ For each question, check that it is natural, that the expected answer is right a
 - attackers can guess one character at a time
 - compare_digest takes constant time
 
-**Gold:** [advanced/security/http-basic-auth#timing-attacks](https://fastapi.tiangolo.com/advanced/security/http-basic-auth/#timing-attacks), [advanced/security/http-basic-auth#fix-it-with-secrets-compare-digest](https://fastapi.tiangolo.com/advanced/security/http-basic-auth/#fix-it-with-secrets-compare-digest)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [advanced/security/http-basic-auth#timing-attacks](https://fastapi.tiangolo.com/advanced/security/http-basic-auth/#timing-attacks) or [advanced/security/http-basic-auth#the-time-to-answer-helps-the-attackers](https://fastapi.tiangolo.com/advanced/security/http-basic-auth/#the-time-to-answer-helps-the-attackers) or [advanced/security/http-basic-auth#fix-it-with-secrets-compare-digest](https://fastapi.tiangolo.com/advanced/security/http-basic-auth/#fix-it-with-secrets-compare-digest) or [advanced/security/http-basic-auth#check-the-username](https://fastapi.tiangolo.com/advanced/security/http-basic-auth/#check-the-username)
 
 > the attackers will know that they got _something_ right
 > But in our code we are actually using `secrets.compare_digest()`.
@@ -971,7 +1046,8 @@ For each question, check that it is natural, that the expected answer is right a
 - status 401 Unauthorized
 - WWW-Authenticate: Basic header
 
-**Gold:** [advanced/security/http-basic-auth#http-basic-auth](https://fastapi.tiangolo.com/advanced/security/http-basic-auth/#http-basic-auth)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [advanced/security/http-basic-auth#http-basic-auth](https://fastapi.tiangolo.com/advanced/security/http-basic-auth/#http-basic-auth)
 
 > it returns an HTTP 401 "Unauthorized" error
 
@@ -985,7 +1061,8 @@ For each question, check that it is natural, that the expected answer is right a
 - main docs show only its own path operations
 - the sub-app has separate docs under its mount path
 
-**Gold:** [advanced/sub-applications#check-the-automatic-api-docs](https://fastapi.tiangolo.com/advanced/sub-applications/#check-the-automatic-api-docs)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [advanced/sub-applications#check-the-automatic-api-docs](https://fastapi.tiangolo.com/advanced/sub-applications/#check-the-automatic-api-docs)
 
 > including only its own _path operations_
 
@@ -999,7 +1076,8 @@ For each question, check that it is natural, that the expected answer is right a
 - mount a sub-application
 - each app keeps its own OpenAPI and docs
 
-**Gold:** [advanced/sub-applications#sub-applications-mounts](https://fastapi.tiangolo.com/advanced/sub-applications/#sub-applications-mounts), [advanced/sub-applications#mount-the-sub-application](https://fastapi.tiangolo.com/advanced/sub-applications/#mount-the-sub-application)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [advanced/sub-applications#sub-applications-mounts](https://fastapi.tiangolo.com/advanced/sub-applications/#sub-applications-mounts) or [advanced/sub-applications#mount-the-sub-application](https://fastapi.tiangolo.com/advanced/sub-applications/#mount-the-sub-application)
 
 > with their own independent OpenAPI and their own docs UIs
 
@@ -1045,7 +1123,8 @@ For each question, check that it is natural, that the expected answer is right a
 - use StreamingResponse
 - pass a generator or async generator that yields chunks
 
-**Gold:** [advanced/custom-response#streamingresponse](https://fastapi.tiangolo.com/advanced/custom-response/#streamingresponse)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [advanced/custom-response#streamingresponse](https://fastapi.tiangolo.com/advanced/custom-response/#streamingresponse)
 
 > Takes an async generator or a normal generator/iterator (a function with `yield`) and streams the response body.
 
@@ -1059,7 +1138,8 @@ For each question, check that it is natural, that the expected answer is right a
 - one process per container
 - replication is handled by the cluster
 
-**Gold:** [deployment/docker#one-process-per-container](https://fastapi.tiangolo.com/deployment/docker/#one-process-per-container)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [deployment/docker#one-process-per-container](https://fastapi.tiangolo.com/deployment/docker/#one-process-per-container)
 
 > you probably would want to have **a single (Uvicorn) process per container**
 
@@ -1073,7 +1153,8 @@ For each question, check that it is natural, that the expected answer is right a
 - the tiangolo/uvicorn-gunicorn-fastapi image is deprecated
 - build from the official Python image
 
-**Gold:** [deployment/docker#base-docker-image](https://fastapi.tiangolo.com/deployment/docker/#base-docker-image)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [deployment/docker#base-docker-image](https://fastapi.tiangolo.com/deployment/docker/#base-docker-image)
 
 > But it is now deprecated.
 
@@ -1088,7 +1169,8 @@ For each question, check that it is natural, that the expected answer is right a
 - dependencies change less often than code
 - the install step is reused from cache
 
-**Gold:** [deployment/docker#docker-cache](https://fastapi.tiangolo.com/deployment/docker/#docker-cache)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [deployment/docker#docker-cache](https://fastapi.tiangolo.com/deployment/docker/#docker-cache)
 
 > we first copy the **file with the dependencies alone**, not the rest of the code
 
@@ -1103,7 +1185,8 @@ For each question, check that it is natural, that the expected answer is right a
 - shell form prevents graceful shutdown
 - exec form runs lifespan cleanup
 
-**Gold:** [deployment/docker#use-cmd-exec-form](https://fastapi.tiangolo.com/deployment/docker/#use-cmd-exec-form)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [deployment/docker#use-cmd-exec-form](https://fastapi.tiangolo.com/deployment/docker/#use-cmd-exec-form)
 
 > Use the **exec** form so FastAPI can shut down gracefully
 
@@ -1118,7 +1201,9 @@ For each question, check that it is natural, that the expected answer is right a
 - each worker loads its own copy
 - 4 workers x 1 GB = about 4 GB
 
-**Gold:** [deployment/concepts#memory-per-process](https://fastapi.tiangolo.com/deployment/concepts/#memory-per-process), [deployment/concepts#server-memory](https://fastapi.tiangolo.com/deployment/concepts/#server-memory)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [deployment/concepts#memory-per-process](https://fastapi.tiangolo.com/deployment/concepts/#memory-per-process)
+2. [deployment/concepts#server-memory](https://fastapi.tiangolo.com/deployment/concepts/#server-memory)
 
 > multiple processes normally **don't share any memory**
 > each will consume 1 GB of RAM
@@ -1127,14 +1212,16 @@ For each question, check that it is natural, that the expected answer is right a
 
 **Q:** My app runs as several replicas. Where should database migrations run so they don't execute multiple times?
 
-**Expected:** Run them once, in a single process before starting the app, e.g. a separate container or Kubernetes init container that runs the previous steps; with a single container they can run right before starting the server.
+**Expected:** Run them only once, before starting the app: with several containers (e.g. in Kubernetes), use a separate container that runs the previous steps in a single process; with a single container, run them in it right before starting the server.
 
 **Key facts:**
 - migrations should run only once
 - use a separate container/init container for multiple replicas
 - a single container can run them before starting
 
-**Gold:** [deployment/concepts#previous-steps-before-starting](https://fastapi.tiangolo.com/deployment/concepts/#previous-steps-before-starting), [deployment/docker#multiple-containers](https://fastapi.tiangolo.com/deployment/docker/#multiple-containers), [deployment/docker#single-container](https://fastapi.tiangolo.com/deployment/docker/#single-container)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [deployment/concepts#previous-steps-before-starting](https://fastapi.tiangolo.com/deployment/concepts/#previous-steps-before-starting)
+2. [deployment/docker#multiple-containers](https://fastapi.tiangolo.com/deployment/docker/#multiple-containers) or [deployment/docker#single-container](https://fastapi.tiangolo.com/deployment/docker/#single-container) or [deployment/concepts#examples-of-previous-steps-strategies](https://fastapi.tiangolo.com/deployment/concepts/#examples-of-previous-steps-strategies)
 
 > you might want to run **database migrations**
 > you would probably want to have a **separate container** doing the work of the **previous steps**
@@ -1150,7 +1237,8 @@ For each question, check that it is natural, that the expected answer is right a
 - that client gets a 500
 - full crashes need an external restart tool
 
-**Gold:** [deployment/concepts#small-errors-automatically-handled](https://fastapi.tiangolo.com/deployment/concepts/#small-errors-automatically-handled), [deployment/concepts#restart-after-crash](https://fastapi.tiangolo.com/deployment/concepts/#restart-after-crash)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [deployment/concepts#small-errors-automatically-handled](https://fastapi.tiangolo.com/deployment/concepts/#small-errors-automatically-handled) or [deployment/concepts#restart-after-crash](https://fastapi.tiangolo.com/deployment/concepts/#restart-after-crash)
 
 > FastAPI will normally contain it to the single request that triggered the error
 
@@ -1164,7 +1252,8 @@ For each question, check that it is natural, that the expected answer is right a
 - use the --workers option
 - works with fastapi run or uvicorn
 
-**Gold:** [deployment/server-workers#multiple-workers](https://fastapi.tiangolo.com/deployment/server-workers/#multiple-workers)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [deployment/server-workers#multiple-workers](https://fastapi.tiangolo.com/deployment/server-workers/#multiple-workers) or [deployment/docker#containers-with-multiple-processes-and-special-cases](https://fastapi.tiangolo.com/deployment/docker/#containers-with-multiple-processes-and-special-cases) or [deployment/server-workers#recap](https://fastapi.tiangolo.com/deployment/server-workers/#recap)
 
 > You can start multiple workers with the `--workers` command line option:
 
@@ -1179,7 +1268,8 @@ For each question, check that it is natural, that the expected answer is right a
 - Caddy renews automatically
 - Nginx needs Certbot
 
-**Gold:** [deployment/concepts#example-tools-for-https](https://fastapi.tiangolo.com/deployment/concepts/#example-tools-for-https)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [deployment/concepts#example-tools-for-https](https://fastapi.tiangolo.com/deployment/concepts/#example-tools-for-https)
 
 > Automatically handles certificate renewals
 
@@ -1192,7 +1282,8 @@ For each question, check that it is natural, that the expected answer is right a
 **Key facts:**
 - certificates expire about 3 months after being acquired
 
-**Gold:** [deployment/https#certificate-renewal](https://fastapi.tiangolo.com/deployment/https/#certificate-renewal)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [deployment/https#certificate-renewal](https://fastapi.tiangolo.com/deployment/https/#certificate-renewal)
 
 > about 3 months after acquiring it
 
@@ -1207,8 +1298,12 @@ For each question, check that it is natural, that the expected answer is right a
 - do not pin starlette
 - pydantic can be any working version above 1.0.0
 
-**Gold:** [deployment/versions#pin-your-fastapi-version](https://fastapi.tiangolo.com/deployment/versions/#pin-your-fastapi-version), [deployment/versions#about-starlette](https://fastapi.tiangolo.com/deployment/versions/#about-starlette), [deployment/versions#about-pydantic](https://fastapi.tiangolo.com/deployment/versions/#about-pydantic)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [deployment/versions#pin-your-fastapi-version](https://fastapi.tiangolo.com/deployment/versions/#pin-your-fastapi-version)
+2. [deployment/versions#about-starlette](https://fastapi.tiangolo.com/deployment/versions/#about-starlette)
+3. [deployment/versions#about-pydantic](https://fastapi.tiangolo.com/deployment/versions/#about-pydantic)
 
+> that would mean that you would use exactly the version `0.112.0`.
 > You shouldn't pin the version of `starlette`.
 > You can pin Pydantic to any version above `1.0.0` that works for you.
 
@@ -1222,9 +1317,11 @@ For each question, check that it is natural, that the expected answer is right a
 - PATCH releases are non-breaking
 - below 1.0.0 MINOR releases may break
 
-**Gold:** [deployment/versions#about-versions](https://fastapi.tiangolo.com/deployment/versions/#about-versions)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [deployment/versions#about-versions](https://fastapi.tiangolo.com/deployment/versions/#about-versions)
 
 > any "PATCH" version change is for bug fixes and non-breaking changes
+> Breaking changes and new features are added in "MINOR" versions.
 
 ### q088 · factual · easy
 
@@ -1236,7 +1333,8 @@ For each question, check that it is natural, that the expected answer is right a
 - hiding docs does not add security
 - endpoints remain reachable
 
-**Gold:** [how-to/conditional-openapi#about-security-apis-and-docs](https://fastapi.tiangolo.com/how-to/conditional-openapi/#about-security-apis-and-docs)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [how-to/conditional-openapi#about-security-apis-and-docs](https://fastapi.tiangolo.com/how-to/conditional-openapi/#about-security-apis-and-docs)
 
 > *shouldn't* be the way to protect your API
 
@@ -1251,7 +1349,8 @@ For each question, check that it is natural, that the expected answer is right a
 - set OPENAPI_URL to an empty string to disable
 - /openapi.json, /docs and /redoc return 404
 
-**Gold:** [how-to/conditional-openapi#conditional-openapi-from-settings-and-env-vars](https://fastapi.tiangolo.com/how-to/conditional-openapi/#conditional-openapi-from-settings-and-env-vars)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [how-to/conditional-openapi#conditional-openapi-from-settings-and-env-vars](https://fastapi.tiangolo.com/how-to/conditional-openapi/#conditional-openapi-from-settings-and-env-vars)
 
 > by setting the environment variable `OPENAPI_URL` to the empty string
 
@@ -1265,7 +1364,8 @@ For each question, check that it is natural, that the expected answer is right a
 - use swagger_ui_parameters
 - set syntaxHighlight to False
 
-**Gold:** [how-to/configure-swagger-ui#configure-swagger-ui](https://fastapi.tiangolo.com/how-to/configure-swagger-ui/#configure-swagger-ui), [how-to/configure-swagger-ui#disable-syntax-highlighting](https://fastapi.tiangolo.com/how-to/configure-swagger-ui/#disable-syntax-highlighting)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [how-to/configure-swagger-ui#configure-swagger-ui](https://fastapi.tiangolo.com/how-to/configure-swagger-ui/#configure-swagger-ui) or [how-to/configure-swagger-ui#disable-syntax-highlighting](https://fastapi.tiangolo.com/how-to/configure-swagger-ui/#disable-syntax-highlighting)
 
 > pass the `swagger_ui_parameters` argument
 > setting `syntaxHighlight` to `False`
@@ -1282,8 +1382,13 @@ For each question, check that it is natural, that the expected answer is right a
 - cache it in app.openapi_schema
 - replace the app's .openapi() method
 
-**Gold:** [how-to/extending-openapi#generate-the-openapi-schema](https://fastapi.tiangolo.com/how-to/extending-openapi/#generate-the-openapi-schema), [how-to/extending-openapi#modify-the-openapi-schema](https://fastapi.tiangolo.com/how-to/extending-openapi/#modify-the-openapi-schema), [how-to/extending-openapi#cache-the-openapi-schema](https://fastapi.tiangolo.com/how-to/extending-openapi/#cache-the-openapi-schema), [how-to/extending-openapi#override-the-method](https://fastapi.tiangolo.com/how-to/extending-openapi/#override-the-method)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [how-to/extending-openapi#generate-the-openapi-schema](https://fastapi.tiangolo.com/how-to/extending-openapi/#generate-the-openapi-schema) or [how-to/extending-openapi#overriding-the-defaults](https://fastapi.tiangolo.com/how-to/extending-openapi/#overriding-the-defaults)
+2. [how-to/extending-openapi#modify-the-openapi-schema](https://fastapi.tiangolo.com/how-to/extending-openapi/#modify-the-openapi-schema)
+3. [how-to/extending-openapi#cache-the-openapi-schema](https://fastapi.tiangolo.com/how-to/extending-openapi/#cache-the-openapi-schema)
+4. [how-to/extending-openapi#override-the-method](https://fastapi.tiangolo.com/how-to/extending-openapi/#override-the-method)
 
+> use the same utility function to generate the OpenAPI schema, inside a `custom_openapi()` function
 > adding a custom `x-logo` to the `info` "object" in the OpenAPI schema
 > You can use the property `.openapi_schema` as a "cache"
 > Now you can replace the `.openapi()` method with your new function.
@@ -1292,13 +1397,14 @@ For each question, check that it is natural, that the expected answer is right a
 
 **Q:** If I write my endpoint with plain def instead of async def, will a slow blocking call in it freeze the whole server?
 
-**Expected:** No. Normal def path operation functions (and dependencies) are run in an external threadpool that is awaited, so they don't block the event loop.
+**Expected:** No. A path operation function declared with normal def is run in an external threadpool that is then awaited, so it doesn't block the server.
 
 **Key facts:**
 - def path operations run in a threadpool
 - they don't block the server
 
-**Gold:** [async#path-operation-functions](https://fastapi.tiangolo.com/async/#path-operation-functions)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [async#path-operation-functions](https://fastapi.tiangolo.com/async/#path-operation-functions)
 
 > it is run in an external threadpool that is then awaited
 
@@ -1312,7 +1418,8 @@ For each question, check that it is natural, that the expected answer is right a
 - declare the path operation with async def
 - await only works inside async def
 
-**Gold:** [async#in-a-hurry](https://fastapi.tiangolo.com/async/#in-a-hurry)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [async#in-a-hurry](https://fastapi.tiangolo.com/async/#in-a-hurry)
 
 > declare your *path operation functions* with `async def`
 
@@ -1327,7 +1434,9 @@ For each question, check that it is natural, that the expected answer is right a
 - dev listens on 127.0.0.1, run on 0.0.0.0
 - dev is for development, run for production
 
-**Gold:** [fastapi-cli#fastapi-dev](https://fastapi.tiangolo.com/fastapi-cli/#fastapi-dev), [fastapi-cli#fastapi-run](https://fastapi.tiangolo.com/fastapi-cli/#fastapi-run)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [fastapi-cli#fastapi-dev](https://fastapi.tiangolo.com/fastapi-cli/#fastapi-dev)
+2. [fastapi-cli#fastapi-run](https://fastapi.tiangolo.com/fastapi-cli/#fastapi-run)
 
 > Running `fastapi dev` initiates development mode.
 > Executing `fastapi run` starts FastAPI in production mode.
@@ -1342,7 +1451,8 @@ For each question, check that it is natural, that the expected answer is right a
 - add the --proxy-headers option
 - it trusts the TLS termination proxy's headers
 
-**Gold:** [deployment/docker#behind-a-tls-termination-proxy](https://fastapi.tiangolo.com/deployment/docker/#behind-a-tls-termination-proxy)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [deployment/docker#behind-a-tls-termination-proxy](https://fastapi.tiangolo.com/deployment/docker/#behind-a-tls-termination-proxy) or [advanced/behind-a-proxy#redirects-with-https](https://fastapi.tiangolo.com/advanced/behind-a-proxy/#redirects-with-https)
 
 > add the option `--proxy-headers`
 
@@ -1382,13 +1492,15 @@ For each question, check that it is natural, that the expected answer is right a
 
 **Q:** My endpoints run CPU-heavy model inference. Should they be async def, and how do I make use of several CPU cores?
 
-**Expected:** CPU-bound work benefits from parallelism, not from async concurrency; without awaits a normal def function runs in the threadpool, and to use several cores you run multiple worker processes with --workers.
+**Expected:** CPU-bound work like inference benefits from parallelism (multiple processes) rather than from async concurrency, which helps when there is a lot of waiting. To use several cores, run multiple worker processes with --workers.
 
 **Key facts:**
 - CPU-bound work benefits from parallelism/multiprocessing
 - use multiple worker processes with --workers
 
-**Gold:** [async#concurrency-parallelism-web-machine-learning](https://fastapi.tiangolo.com/async/#concurrency-parallelism-web-machine-learning), [deployment/server-workers#multiple-workers](https://fastapi.tiangolo.com/deployment/server-workers/#multiple-workers)
+**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):
+1. [async#concurrency-parallelism-web-machine-learning](https://fastapi.tiangolo.com/async/#concurrency-parallelism-web-machine-learning)
+2. [deployment/server-workers#multiple-workers](https://fastapi.tiangolo.com/deployment/server-workers/#multiple-workers) or [deployment/docker#containers-with-multiple-processes-and-special-cases](https://fastapi.tiangolo.com/deployment/docker/#containers-with-multiple-processes-and-special-cases) or [deployment/server-workers#recap](https://fastapi.tiangolo.com/deployment/server-workers/#recap)
 
 > exploit the benefits of parallelism and multiprocessing
 > You can start multiple workers with the `--workers` command line option:

@@ -12,14 +12,22 @@ One JSON object per line:
 | `question` | What a user would type, paraphrased (not copied from the docs) |
 | `expected_answer` | Reference answer in 1–3 sentences |
 | `key_facts` | Atomic facts a correct answer must contain (for grading) |
-| `gold` | Sections that contain the answer, as `{doc_id, anchor}`; retrieving **any** of them counts as a hit |
-| `evidence` | Literal quotes from the gold sections, proving the answer is in the frozen corpus |
+| `gold` | Requirements: a list of lists of `"doc_id#anchor"`. Each inner list holds alternative sections that each cover the same part of the answer |
+| `evidence` | Literal quotes from the gold sections' own text, proving the answer is in the frozen corpus. Every requirement has at least one |
 | `category` | `factual`, `how-to`, `multi-section`, `vague` or `unanswerable` |
 | `difficulty` | `easy`, `medium` or `hard` |
 | `status` | `draft` until a human approves it, then `approved` |
 | `notes` | For unanswerable items: `off-topic:` or `plausible:` and why |
 
 Unanswerable items have no gold or evidence. Their expected answer is the system's exact "I don't know" sentence.
+
+### Gold and retrieval hits
+
+A question is **fully retrieved** when every requirement has at least one of its alternative sections among the retrieved chunks. Requirement recall is the fraction of requirements satisfied. A chunk counts for a section when the chunk carries that section's anchor.
+
+Example: `[["a#x", "b#y"], ["c#z"]]` needs (`a#x` or `b#y`) and `c#z`. Multi-section items always have two or more requirements. Alternatives are listed where the docs repeat the same content on several pages, so a correct retrieval is not scored as a miss.
+
+A section's **own text** runs from its heading to its first sub-heading. That is the text evidence must quote, and it is how chunks get their anchors. A page-level anchor therefore means the page intro, not the whole page.
 
 ## Composition
 
@@ -39,7 +47,8 @@ Difficulty: 33 easy, 51 medium, 16 hard. Area of the first gold section, answera
 2. `rag.evalset.validate` checks every item against the corpus (covered by `tests/test_evalset.py`):
    - ids are unique and well formed;
    - every gold anchor exists;
-   - every evidence quote is literally inside a gold section;
+   - every evidence quote is literally inside the own text of a gold section;
+   - every requirement has at least one evidence quote;
    - answerable items have gold, key facts and evidence;
    - unanswerable items have none and expect "I don't know";
    - no question copies 8 or more consecutive words from its gold section.
@@ -48,6 +57,6 @@ Difficulty: 33 easy, 51 medium, 16 hard. Area of the first gold section, answera
 ## Known limitations
 
 - **Written by a model.** Questions written by an LLM may be easier for an LLM-based system than real user questions. The human review and the `vague` category only partly offset this.
-- **Lexical overlap.** `mean_heading_overlap` from `stats()` is 0.30: on average 30% of a gold heading's content words appear in the question. It is reported so later sets can be compared.
-- **Uneven areas.** Coverage is broad but not proportional to page count. Release notes and reference pages are excluded from the corpus.
+- **Lexical overlap.** `mean_heading_overlap` from `stats()` is 0.32: on average, for the best-matching gold section, 32% of its heading's content words appear in the question. It is reported so later sets can be compared.
+- **Uneven areas.** The plan aimed for about 45 tutorial, 25 advanced, 8 deployment, 8 how-to and 5 general questions. The result leans toward advanced and deployment, with few how-to pages. Release notes and reference pages are excluded from the corpus.
 - **Partial gold lists.** Gold lists the sections the author found. Another section may also answer a question, so retrieval metrics are slightly pessimistic.

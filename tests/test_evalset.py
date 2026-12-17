@@ -25,17 +25,28 @@ SECTIONS = [
 ]
 
 
+OPT = "tutorial/query-params#optional-parameters"
+REQ = "tutorial/query-params#required-parameters"
+PAGE = "tutorial/query-params#query-parameters"
+
+
 def item(**over) -> dict:
     base = {
         "id": "q001", "question": "How can a URL argument be left out by the client?",
         "expected_answer": "Give it a default of None.",
         "key_facts": ["default value None makes it optional"],
-        "gold": [{"doc_id": "tutorial/query-params", "anchor": "optional-parameters"}],
+        # a list of requirements; each requirement lists alternative sections, any one satisfies it
+        "gold": [[OPT]],
         "evidence": ["setting their default to None"],
         "category": "factual", "difficulty": "easy", "status": "draft", "notes": "",
     }
     base.update(over)
     return base
+
+
+def unanswerable(**over) -> dict:
+    return item(**{"category": "unanswerable", "gold": [], "evidence": [], "key_facts": [],
+                   "expected_answer": IDK, **over})
 
 
 def errors(*items):
@@ -56,8 +67,12 @@ def test_id_format(bad):
 
 
 def test_unknown_gold_anchor_rejected():
-    e = errors(item(gold=[{"doc_id": "tutorial/query-params", "anchor": "nope"}]))
-    assert any("unknown gold" in x for x in e)
+    assert any("unknown gold" in x for x in errors(item(gold=[["tutorial/query-params#nope"]])))
+
+
+@pytest.mark.parametrize("bad", [[OPT], [[]], [["no-anchor"]], "x"])
+def test_malformed_gold_rejected(bad):
+    assert any("gold" in x for x in errors(item(gold=bad)))
 
 
 def test_evidence_must_be_in_a_gold_section_not_just_the_doc():
@@ -66,17 +81,37 @@ def test_evidence_must_be_in_a_gold_section_not_just_the_doc():
     assert any("evidence not found" in x for x in e)
 
 
+def test_evidence_in_a_child_section_does_not_count_for_the_parent():
+    # a page-level section's own text is only its intro, the same way chunks are labelled
+    assert any("evidence not found" in x for x in errors(item(gold=[[PAGE]])))
+
+
+def test_alternative_sections_satisfy_a_requirement():
+    assert errors(item(gold=[[REQ, OPT]])) == []
+
+
+def test_every_requirement_needs_its_own_evidence():
+    two = item(gold=[[OPT], [REQ]])
+    assert any("requirement 2" in x for x in errors(two))
+    assert errors({**two, "evidence": ["setting their default to None", "it is required"]}) == []
+
+
+def test_multi_section_needs_two_requirements():
+    assert any("multi-section" in x for x in errors(item(category="multi-section", gold=[[OPT, REQ]])))
+    ok = item(category="multi-section", gold=[[OPT], [REQ]],
+              evidence=["setting their default to None", "it is required"])
+    assert errors(ok) == []
+
+
 def test_answerable_needs_gold_key_facts_and_evidence():
     for field in ("gold", "key_facts", "evidence"):
         assert any(field in x for x in errors(item(**{field: []}))), field
 
 
 def test_unanswerable_must_have_no_gold_and_idk_answer():
-    ok = item(category="unanswerable", gold=[], evidence=[], key_facts=[], expected_answer=IDK)
-    assert errors(ok) == []
-    assert any("unanswerable" in x for x in errors({**ok, "expected_answer": "Maybe."}))
-    assert any("unanswerable" in x for x in errors(
-        {**ok, "gold": [{"doc_id": "tutorial/query-params", "anchor": "optional-parameters"}]}))
+    assert errors(unanswerable()) == []
+    assert any("unanswerable" in x for x in errors(unanswerable(expected_answer="Maybe.")))
+    assert any("unanswerable" in x for x in errors({**unanswerable(), "gold": [[OPT]]}))
 
 
 @pytest.mark.parametrize("field,value", [("category", "trivia"), ("difficulty", "extreme"), ("status", "done")])
@@ -100,8 +135,7 @@ def test_load_evalset_reads_jsonl(tmp_path):
 
 
 def test_stats_counts_and_heading_overlap():
-    items = [item(), item(id="q002", category="how-to", difficulty="hard"),
-             item(id="q003", category="unanswerable", gold=[], evidence=[], key_facts=[], expected_answer=IDK)]
+    items = [item(), item(id="q002", category="how-to", difficulty="hard"), unanswerable(id="q003")]
     s = stats(items, SECTIONS)
     assert s["total"] == 3
     assert s["by_category"] == {"factual": 1, "how-to": 1, "unanswerable": 1}
@@ -115,12 +149,13 @@ def test_stats_counts_and_heading_overlap():
 def test_render_review_links_gold_sections_and_shows_evidence():
     from rag.evalset import render_review
 
-    unans = item(id="q002", category="unanswerable", gold=[], evidence=[], key_facts=[],
-                 expected_answer=IDK, notes="off-topic: test")
-    md = render_review([item(), unans], DOCS)
+    two = item(id="q003", category="multi-section", gold=[[OPT, REQ], [REQ]],
+               evidence=["setting their default to None", "it is required"])
+    md = render_review([item(), unanswerable(id="q002", notes="off-topic: test"), two], DOCS)
     assert "### q001" in md and "### q002" in md
+    assert md.index("### q001") < md.index("### q002") < md.index("### q003")
     assert "How can a URL argument be left out by the client?" in md
     assert "https://x/#optional-parameters" in md
     assert "> setting their default to None" in md
     assert "off-topic: test" in md
-    assert md.index("### q001") < md.index("### q002")
+    assert "1. [tutorial/query-params#optional-parameters](https://x/#optional-parameters) or [" in md

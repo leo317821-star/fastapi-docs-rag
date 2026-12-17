@@ -11,6 +11,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
+from rag.chunking import _own_ranges  # same ranges that label chunks with anchors
 from rag.generate import IDK
 
 CATEGORIES = ("factual", "how-to", "multi-section", "vague", "unanswerable")
@@ -43,9 +44,32 @@ def _ngrams(words: list[str], n: int) -> set[tuple[str, ...]]:
 
 
 def _section_index(docs: list[dict], sections: list[dict]) -> dict[tuple[str, str], str]:
-    text = {d["doc_id"]: d["text"] for d in docs}
-    return {(s["doc_id"], s["anchor"]): text[s["doc_id"]][s["char_start"]:s["char_end"]]
-            for s in sections if s["doc_id"] in text}
+    """Own text of each section: from its heading to its first child's heading."""
+    by_doc: dict[str, list[dict]] = {}
+    for s in sections:
+        by_doc.setdefault(s["doc_id"], []).append(s)
+    index = {}
+    for d in docs:
+        for anchor, start, end in _own_ranges(by_doc.get(d["doc_id"], [])):
+            index[(d["doc_id"], anchor)] = d["text"][start:end]
+    return index
+
+
+def _parse_gold(gold) -> list[list[tuple[str, str]]] | None:
+    """gold is a list of requirements, each a non-empty list of "doc_id#anchor" alternatives."""
+    if not isinstance(gold, list):
+        return None
+    parsed = []
+    for req in gold:
+        if not isinstance(req, list) or not req:
+            return None
+        alts = []
+        for ref in req:
+            if not isinstance(ref, str) or ref.count("#") != 1:
+                return None
+            alts.append(tuple(ref.split("#")))
+        parsed.append(alts)
+    return parsed
 
 
 def validate(items: list[dict], docs: list[dict], sections: list[dict]) -> list[str]:
@@ -72,16 +96,23 @@ def validate(items: list[dict], docs: list[dict], sections: list[dict]) -> list[
             if it[field] not in allowed:
                 err(f"{field} must be one of {allowed}, got {it[field]!r}")
 
-        gold_texts = []
-        for g in it["gold"]:
-            key = (g.get("doc_id"), g.get("anchor"))
-            if key not in index:
-                err(f"unknown gold section {key[0]}#{key[1]}")
-            else:
-                gold_texts.append(index[key])
+        reqs = _parse_gold(it["gold"])
+        if reqs is None:
+            err('gold must be a list of requirements, each a non-empty list of "doc_id#anchor"')
+            continue
+        req_texts = []
+        for alts in reqs:
+            texts = []
+            for key in alts:
+                if key not in index:
+                    err(f"unknown gold section {key[0]}#{key[1]}")
+                else:
+                    texts.append(index[key])
+            req_texts.append(texts)
+        all_texts = [t for texts in req_texts for t in texts]
 
         if it["category"] == "unanswerable":
-            if it["gold"] or it["evidence"]:
+            if reqs or it["evidence"]:
                 err("unanswerable items must have no gold and no evidence")
             if it["expected_answer"] != IDK:
                 err(f"unanswerable expected_answer must be IDK ({IDK!r})")
@@ -90,11 +121,16 @@ def validate(items: list[dict], docs: list[dict], sections: list[dict]) -> list[
         for field in ("gold", "key_facts", "evidence"):
             if not it[field]:
                 err(f"answerable item needs at least one {field}")
+        if it["category"] == "multi-section" and len(reqs) < 2:
+            err("multi-section items need at least two gold requirements")
         for ev in it["evidence"]:
-            if not any(ev in t for t in gold_texts):
+            if not any(ev in t for t in all_texts):
                 err(f"evidence not found in any gold section: {ev[:60]!r}")
+        for i, texts in enumerate(req_texts, 1):
+            if texts and it["evidence"] and not any(ev in t for ev in it["evidence"] for t in texts):
+                err(f"no evidence quoted from gold requirement {i}")
         q_ngrams = _ngrams(_words(it["question"]), COPY_NGRAM)
-        if q_ngrams and any(q_ngrams & _ngrams(_words(t), COPY_NGRAM) for t in gold_texts):
+        if q_ngrams and any(q_ngrams & _ngrams(_words(t), COPY_NGRAM) for t in all_texts):
             err(f"question copies {COPY_NGRAM}+ consecutive words from its gold section")
     return errors
 
@@ -110,11 +146,12 @@ def stats(items: list[dict], sections: list[dict]) -> dict:
     for it in items:
         if not it["gold"]:
             continue
-        areas[_area(it["gold"][0]["doc_id"])] += 1
+        refs = [ref.split("#") for req in it["gold"] for ref in req]
+        areas[_area(refs[0][0])] += 1
         q = _content_words(it["question"])
         best = 0.0
-        for g in it["gold"]:
-            h = _content_words(headings.get((g["doc_id"], g["anchor"]), ""))
+        for doc_id, anchor in refs:
+            h = _content_words(headings.get((doc_id, anchor), ""))
             if h:
                 best = max(best, len(q & h) / len(h))
         overlaps.append(best)
@@ -141,8 +178,14 @@ def render_review(items: list[dict], docs: list[dict]) -> str:
         if it["key_facts"]:
             out += ["**Key facts:**"] + [f"- {f}" for f in it["key_facts"]] + [""]
         if it["gold"]:
-            out += ["**Gold:** " + ", ".join(
-                f"[{g['doc_id']}#{g['anchor']}]({urls.get(g['doc_id'], '')}#{g['anchor']})" for g in it["gold"]), ""]
+            out += ["**Gold** (every numbered requirement must be retrieved; alternatives joined by *or*):"]
+            for i, req in enumerate(it["gold"], 1):
+                links = []
+                for ref in req:
+                    doc_id, anchor = ref.split("#")
+                    links.append(f"[{ref}]({urls.get(doc_id, '')}#{anchor})")
+                out.append(f"{i}. " + " or ".join(links))
+            out.append("")
         out += [f"> {ev}" for ev in it["evidence"]] + ([""] if it["evidence"] else [])
         if it["notes"]:
             out += [f"*Notes:* {it['notes']}", ""]
