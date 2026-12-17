@@ -2,13 +2,13 @@
 
 A retrieval-augmented assistant that answers questions about **FastAPI** using its official documentation, built to be **measured**: a hand-written evaluation set, a comparison of retrieval strategies (chunking, hybrid search, reranking), a failure analysis, and cost/latency per query.
 
-> Status: **Step 3 in progress** — 100 evaluation questions drafted and machine-validated against the frozen corpus; human review pending. Step 2 (baseline RAG) is done and verified end to end.
+> Status: **Step 3 done** — 100 evaluation questions, validated against the frozen corpus and approved by a human reviewer. Next: step 4, baseline metrics.
 
 ## Roadmap
 
 - [x] **1. Corpus** — pinned, cleaned, citable FastAPI docs
 - [x] **2. Baseline RAG** — chunking → local embeddings → pgvector → Claude → FastAPI + web page
-- [ ] **3. Evaluation set** — 100 questions with expected answer, key facts and gold `doc_id#anchor` sources ([data/eval](data/eval/README.md)) *(drafted and validated; human review pending)*
+- [x] **3. Evaluation set** — 100 questions with expected answer, key facts and gold `doc_id#anchor` sources ([data/eval](data/eval/README.md))
 - [ ] 4. Baseline metrics (Recall@k, MRR, answer correctness, faithfulness)
 - [ ] 5. Strategy comparison table (chunking, hybrid BM25 + vectors, reranking)
 - [ ] 6. "When it fails and why"
