@@ -2,7 +2,7 @@
 
 A retrieval-augmented assistant that answers questions about **FastAPI** using its official documentation, built to be **measured**: a hand-written evaluation set, a comparison of retrieval strategies (chunking, hybrid search, reranking), a failure analysis, and cost/latency per query.
 
-> Status: **Step 6 done** — failures traced to their stage and cause. 16 of the 22 questions that fail in both of two identical runs fail at retrieval; run-to-run noise alone moves 15 of 100 questions. Next: step 7, cost and latency.
+> Status: **All 7 steps done.** Baseline: 84% of answerable questions fully retrieved in the top 5, 82% of key facts stated, 12/12 unanswerable questions refused, about 1.9 s and $0.0004 per query. See [strategy comparison](#strategy-comparison), [failure analysis](#when-it-fails-and-why) and [cost and latency](#cost-and-latency).
 
 ## Roadmap
 
@@ -12,7 +12,7 @@ A retrieval-augmented assistant that answers questions about **FastAPI** using i
 - [x] **4. Baseline metrics** — Recall@k, MRR, answer correctness, faithfulness ([results](#baseline-results))
 - [x] **5. Strategy comparison** — chunking, hybrid BM25 + vectors, reranking ([results](#strategy-comparison))
 - [x] **6. When it fails and why** — repeated baseline, failure stages and hand-annotated causes ([results](#when-it-fails-and-why))
-- [ ] 7. Cost and latency per query
+- [x] **7. Cost and latency per query** ([results](#cost-and-latency))
 
 ## Architecture (baseline)
 
@@ -196,6 +196,31 @@ The model never refused a question while holding the evidence (`false_idk` is 0)
 - **The judge is a source of error too.** 3 of 22 stable failures are judge strictness, so the key-fact score probably understates answer quality by a few points.
 
 Reproduce: `python scripts/failures.py` (free; reads the runs in `data/eval/runs/`).
+
+## Cost and latency
+
+All figures come from the evaluation runs already recorded (100 questions each), so measuring them cost nothing. Latency is this laptop's CPU plus the round trip to the Claude API. The judge runs only during evaluation and is left out.
+
+| Configuration | Retrieve p50 | Generate p50 | Total p50 | Total p95 | $ / query | $ / 1000 queries |
+|---|---|---|---|---|---|---|
+| fixed-384 / dense (run 1) | 35 ms | 1.87 s | 1.90 s | 4.46 s | $0.00043 | $0.43 |
+| fixed-384 / dense (run 2) | 30 ms | 1.72 s | 1.74 s | 3.38 s | $0.00042 | $0.42 |
+| fixed-384 / hybrid | 36 ms | 1.60 s | 1.63 s | 3.48 s | $0.00042 | $0.42 |
+| section-384 / hybrid+rerank | 4.33 s | 1.74 s | 6.11 s | 7.81 s | $0.00037 | $0.37 |
+
+- **Generation is the time and the money.**
+  - With dense or hybrid retrieval, retrieval is about 2% of the wait.
+  - A query sends about 2,700 input tokens (five 384-token chunks plus the prompt) and gets about 300 back.
+  - The slowest query took 13 s in run 1 and under 6 s in run 2, so the tail is API variance, not the pipeline.
+- **The reranker more than triples latency for no measurable gain** (step 5). It scores 20 passages with a cross-encoder on CPU. Its slightly lower token cost comes from shorter section chunks, not from reranking.
+- **Haiku keeps it cheap.** The same tokens would cost $8.57 per 1000 queries on Sonnet 5.5 and $17.14 on Opus 5.5, against $0.43 on Haiku 5.5. That is only the price side: another model would also answer differently, and that was not measured.
+- **Cold start is small:**
+  - the embedding model loads in 1.0 s;
+  - the BM25 index builds in 0.1 s;
+  - the reranker loads in 2.4 s, after a one-time download of about 1 GB.
+- **Evaluation cost.** The four 100-question runs cost $0.38 in total, generation and judge together; the judge accounts for about 57% of that.
+
+Full tables, including the 15 retrieval configurations, are in [`data/eval/costs.md`](data/eval/costs.md). Reproduce them with `python scripts/costs.py` (free; needs the database for the BM25 timing).
 
 ## Baseline smoke test
 
