@@ -107,3 +107,24 @@ def test_startup_failure_maps_to_503_and_retries():
     assert "database not reachable" in r.json()["detail"]
     c.post("/ask", json={"question": "q"})
     assert len(calls) == 2  # not cached: the next request tries again
+
+
+def test_markdown_renderer_is_served_and_used(client):
+    r = client.get("/static/markdown.js")
+    assert r.status_code == 200 and "renderMarkdown" in r.text
+    page = client.get("/").text
+    assert '/static/markdown.js' in page and "renderMarkdown(body.answer)" in page
+
+
+def test_markdown_renderer_js_tests():
+    import shutil
+    import subprocess
+    from pathlib import Path
+
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node is not installed")
+    root = Path(__file__).resolve().parents[1]
+    r = subprocess.run([node, "--test", str(root / "tests" / "js" / "markdown.test.js")],
+                       capture_output=True, text=True, encoding="utf-8")
+    assert r.returncode == 0, r.stdout + r.stderr

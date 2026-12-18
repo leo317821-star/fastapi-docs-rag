@@ -16,7 +16,14 @@
   input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
   button { padding: 10px 16px; font: inherit; border: 0; border-radius: 6px; background: var(--accent); color: #fff; cursor: pointer; }
   button:disabled { opacity: .6; cursor: wait; }
-  #answer { margin-top: 28px; white-space: pre-wrap; }
+  #answer { margin-top: 28px; overflow-wrap: anywhere; }
+  #answer p, #answer ul, #answer ol { margin: 0 0 12px; }
+  #answer h3 { font-size: 1.05rem; margin: 18px 0 8px; }
+  #answer code { font: .88em/1.5 ui-monospace, "Cascadia Code", Consolas, monospace; background: #eef1f3; padding: 1px 4px; border-radius: 4px; }
+  #answer pre { margin: 0 0 14px; padding: 12px 14px; background: #f1f3f5; border: 1px solid var(--line); border-radius: 6px; overflow-x: auto; }
+  #answer pre code { background: none; padding: 0; font-size: .85rem; white-space: pre; }
+  #answer .cite { color: var(--accent); font-size: .72em; margin-left: 1px; }
+  #answer.error { white-space: pre-wrap; }
   #answer:empty { display: none; }
   .error { color: #b42318; }
   .meta { margin-top: 16px; color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
@@ -38,6 +45,7 @@
   <ol id="sources"></ol>
   <div id="meta" class="meta"></div>
 </main>
+<script src="/static/markdown.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 $("ask").addEventListener("submit", async (e) => {
@@ -57,7 +65,7 @@ $("ask").addEventListener("submit", async (e) => {
       throw new Error(`HTTP ${res.status}: ` + (typeof detail === "string" ? detail
                       : detail ? JSON.stringify(detail) : raw.slice(0, 200)));
     }
-    $("answer").textContent = body.answer;
+    $("answer").innerHTML = renderMarkdown(body.answer);  // escapes all HTML first
     for (const s of body.sources) {
       const li = document.createElement("li");
       const a = document.createElement("a");
