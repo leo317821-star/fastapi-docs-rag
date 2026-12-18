@@ -2,7 +2,7 @@
 
 A retrieval-augmented assistant that answers questions about **FastAPI** using its official documentation, built to be **measured**: a hand-written evaluation set, a comparison of retrieval strategies (chunking, hybrid search, reranking), a failure analysis, and cost/latency per query.
 
-> Status: **Step 5 done** — 15 retrieval configurations compared on the 100-question set. None beats the baseline with confidence, and better retrieval of the answer passage did not give better answers. Next: step 6, failure analysis.
+> Status: **Step 6 done** — failures traced to their stage and cause. 16 of the 22 questions that fail in both of two identical runs fail at retrieval; run-to-run noise alone moves 15 of 100 questions. Next: step 7, cost and latency.
 
 ## Roadmap
 
@@ -11,7 +11,7 @@ A retrieval-augmented assistant that answers questions about **FastAPI** using i
 - [x] **3. Evaluation set** — 100 questions with expected answer, key facts and gold `doc_id#anchor` sources ([data/eval](data/eval/README.md))
 - [x] **4. Baseline metrics** — Recall@k, MRR, answer correctness, faithfulness ([results](#baseline-results))
 - [x] **5. Strategy comparison** — chunking, hybrid BM25 + vectors, reranking ([results](#strategy-comparison))
-- [ ] 6. "When it fails and why"
+- [x] **6. When it fails and why** — repeated baseline, failure stages and hand-annotated causes ([results](#when-it-fails-and-why))
 - [ ] 7. Cost and latency per query
 
 ## Architecture (baseline)
@@ -124,6 +124,78 @@ The matrix was fixed before running it, with no tuning on the evaluation set: 3 
 - `section-384` produces some heading-only chunks of a few tokens: a short section before a long one is not merged. This was found in review after the run and left as it was, so the results describe the strategy as tested.
 
 Reproduce: index each strategy with `python scripts/index.py --strategy <name>`. Then run `python scripts/compare.py` (free; about 25 minutes, mostly reranking) and `python scripts/evaluate.py --strategy <name> --retriever hybrid [--rerank]` (about $0.10 per run).
+
+## When it fails and why
+
+The baseline (`fixed-384` + `dense`, k=5) was evaluated a second time with the same configuration (about $0.10), to separate real failures from noise. Retrieval is deterministic; generation and judging are not.
+
+**Run-to-run noise**
+
+| | Run 1 | Run 2 | Agreement |
+|---|---|---|---|
+| Key facts stated | 82.0% | 82.0% | same score on 78/88 questions |
+| No unsupported claims | 86.9% | 89.2% | same verdict on 74/83 answers |
+| Questions fully right | 71/100 | 71/100 | same failure stage on 85/100 |
+
+15 questions change outcome between two identical runs. That puts the step-5 answer comparison in perspective. The two alternative configurations "broke" 13 and 18 questions that the baseline got right, and 5 and 9 of those are among the 14 questions that also flip between baseline runs. Differences of 2–6 points in answer metrics are within what this noise produces on its own.
+
+**Where each question breaks.** Each question is assigned the first stage that fails, in pipeline order:
+1. `retrieval`: a gold section is missing from the top 5.
+2. `passage`: the section is retrieved, but the sentence holding the answer is in a chunk outside the top 5.
+3. `false_idk`: the model says "I don't know" with the evidence in front of it.
+4. `incomplete`: the answer misses key facts.
+5. `unsupported`: the answer has claims the passages don't support.
+
+A question whose answer has every key fact and no unsupported claim counts as right, even when retrieval missed a gold section.
+
+| Stage | Run 1 | Run 2 |
+|---|---|---|
+| ok (incl. 12/12 unanswerable refused) | 71 | 71 |
+| retrieval | 12 | 11 |
+| passage | 5 | 6 |
+| incomplete | 8 | 7 |
+| unsupported | 4 | 5 |
+
+The model never refused a question while holding the evidence (`false_idk` is 0). Every "I don't know" on an answerable question came after a retrieval miss.
+
+**Causes of the 22 stable failures** (fail in both runs). Each was read and annotated by hand in [`data/eval/failure-notes.jsonl`](data/eval/failure-notes.jsonl); the full report, with each question, its retrieved chunks and the missing facts, is in [`data/eval/failures.md`](data/eval/failures.md).
+
+| Cause | Count | What happens |
+|---|---|---|
+| similar page outranks | 5 | another page on a nearby topic fills the top slots |
+| answer split across chunks | 4 | the right section is retrieved, but the key sentence is in a neighbouring chunk |
+| multi-part question | 4 | one part of the question is retrieved and answered, the other is not |
+| judge error | 3 | the answer is right; the judge wanted an implied fact stated, or penalised a fair inference |
+| vocabulary gap | 3 | the question's words never meet the docs' words |
+| omits key fact | 2 | the evidence is in the context, but the answer leaves it out |
+| adds knowledge | 1 | the answer adds details that are not in the passages |
+
+16 of the 22 are retrieval problems; 3 of the remaining 6 are the judge being strict, not wrong answers.
+
+**Examples**
+
+- **q021**: *"In the JWT login example, how are user passwords stored and checked?"* (vocabulary gap)
+  - The docs call it "hash and verify". The section is first found at rank 7, behind other chunks of the same page.
+  - The answer explains hashing in general but never names pwdlib or Argon2.
+- **q056**: *"How do I make my app send anyone who comes in over plain http to https?"* (similar page)
+  - The HTTPS deployment page fills all five slots, and `HTTPSRedirectMiddleware` is not in the top 20.
+  - The model correctly says it doesn't know.
+- **q087**: *"Can going from FastAPI 0.112.0 to 0.112.1 break my code?"* (omits key fact)
+  - The answer is right that patch releases shouldn't break code.
+  - It leaves out that below 1.0.0, minor releases can break it, even though the same chunk says so.
+- **q079**: Docker shutdown takes 10 seconds (judge error)
+  - The answer recommends exec-form `CMD`, as the docs do.
+  - The judge counted "your CMD is probably in shell form" as unsupported.
+
+**What this suggests**
+
+- **The weak point is reaching the right section, not generation.**
+  - Questions phrased in the user's words ("squeeze", "swagger page", "stored and checked") would benefit from query rewriting before search, such as HyDE or asking the model for the docs' terms.
+  - Multi-part questions would benefit from splitting the question and retrieving for each part.
+- **Hybrid search and reranking help some of these but not all.** Hybrid fixes q054 and q095; the reranker on section chunks also fixes q034, q045 and q079. They break other questions, and many of those breaks are within run-to-run noise. Measuring that properly would take several runs per configuration.
+- **The judge is a source of error too.** 3 of 22 stable failures are judge strictness, so the key-fact score probably understates answer quality by a few points.
+
+Reproduce: `python scripts/failures.py` (free; reads the runs in `data/eval/runs/`).
 
 ## Baseline smoke test
 
