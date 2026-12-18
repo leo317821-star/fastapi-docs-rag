@@ -5,12 +5,12 @@ from rag.config import load_settings
 
 def test_defaults_when_env_empty():
     s = load_settings({})
-    assert (s.model, s.effort, s.strategy, s.top_k) == ("claude-haiku-5-5", "low", "fixed-384", 5)
+    assert (s.model, s.effort, s.strategy, s.top_k) == ("claude-haiku-5-5", "low", "fixed-384", 8)
 
 
 def test_blank_values_are_treated_as_unset():
     s = load_settings({"RAG_TOP_K": "", "RAG_EFFORT": " ", "RAG_MODEL": ""})
-    assert (s.top_k, s.effort, s.model) == (5, "low", "claude-haiku-5-5")
+    assert (s.top_k, s.effort, s.model) == (8, "low", "claude-haiku-5-5")
 
 
 @pytest.mark.parametrize("env,match", [({"RAG_TOP_K": "abc"}, "RAG_TOP_K"),

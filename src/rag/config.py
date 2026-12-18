@@ -21,7 +21,7 @@ class Settings:
     model: str = "claude-haiku-5-5"
     effort: str = "low"
     strategy: str = "fixed-384"
-    top_k: int = 5
+    top_k: int = 8
     retriever: str = "dense"
     rerank: bool = False
     log_path: Path = field(default=ROOT / "data" / "logs" / "queries.jsonl")

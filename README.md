@@ -2,7 +2,7 @@
 
 A retrieval-augmented assistant that answers questions about **FastAPI** using its official documentation, built to be **measured**: a hand-written evaluation set, a comparison of retrieval strategies (chunking, hybrid search, reranking), a failure analysis, and cost/latency per query.
 
-> Status: **All 7 steps done.** Baseline: 84% of answerable questions fully retrieved in the top 5, 82% of key facts stated, 12/12 unanswerable questions refused, about 1.9 s and $0.0004 per query. See [strategy comparison](#strategy-comparison), [failure analysis](#when-it-fails-and-why) and [cost and latency](#cost-and-latency).
+> Status: **All 7 steps done.** Baseline (k=5): 84% of answerable questions fully retrieved in the top 5, 82% of key facts stated, 12/12 unanswerable questions refused, about 1.9 s and $0.0004 per query. **Default is now k=8**: 87% of key facts stated, same latency, $0.0006 per query ([why](#more-context-k8-the-new-default)). See [strategy comparison](#strategy-comparison), [failure analysis](#when-it-fails-and-why) and [cost and latency](#cost-and-latency).
 
 ## Roadmap
 
@@ -196,6 +196,29 @@ The model never refused a question while holding the evidence (`false_idk` is 0)
 - **The judge is a source of error too.** 3 of 22 stable failures are judge strictness, so the key-fact score probably understates answer quality by a few points.
 
 Reproduce: `python scripts/failures.py` (free; reads the runs in `data/eval/runs/`).
+
+## More context: k=8 (the new default)
+
+Step 4 showed the right section often sits just below the cut: fully retrieved rises from 84% at k=5 to 93% at k=10. So one change was decided in advance and measured once: send the model 8 chunks instead of 5, everything else unchanged (`fixed-384`, dense, `claude-haiku-5-5`, effort `low`).
+
+| | k=5 (run 1) | k=5 (run 2) | **k=8** |
+|---|---|---|---|
+| Key facts stated | 82.0% | 82.0% | **87.0%** [80.8, 92.2] |
+| Faithful | 86.9% | 89.2% | 88.2% |
+| Fully correct answers | 71 | 71 | 73 |
+| "I don't know" when answerable | 4 | 5 | 3 |
+| Unanswerable refused | 12/12 | 12/12 | 12/12 |
+| Input tokens / query | 2,694 | 2,694 | 4,171 |
+| $ / 1000 queries | $0.43 | $0.42 | $0.58 |
+| Total latency p50 / p95 | 1.90 / 4.46 s | 1.74 / 3.38 s | 1.78 / 3.52 s |
+
+- **Key facts: +5.0 points against each k=5 run**, paired 95% interval [+1.1, +9.2]. Two identical k=5 runs differed by +0.0 [-2.7, +2.7], so this is above run-to-run noise. It is the only change in the project whose interval excludes zero.
+- **Faithfulness does not drop**: the difference is within noise against both runs. More context did not make the model add more unsupported claims.
+- **It fixes 3 of the 22 stable failures** (q045, q063, q087), and *"What does Path() do?"*, which said "I don't know" at k=5 because the right page ranks 6th.
+- **Cost +35%**, still under a tenth of a cent per query; latency is unchanged, because generation time depends mostly on output length.
+- **Caveat:** the same 100 questions chose and measured this change. It was one pre-declared change based on the step-4 retrieval curve, not the best of many tries, so the risk of overfitting is small, but a fresh question set would confirm it.
+
+The k=8 run cost $0.125 (generation $0.058, judge $0.067). Reproduce: `python scripts/evaluate.py --k 8` (paid).
 
 ## Cost and latency
 
