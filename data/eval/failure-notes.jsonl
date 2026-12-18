@@ -1,0 +1,22 @@
+{"id": "q020", "cause": "judge-error", "note": "The answer registers a RequestValidationError handler and returns PlainTextResponse; the 'FastAPI raises it' fact is implied, and the judge wanted it stated."}
+{"id": "q021", "cause": "vocabulary-gap", "note": "The question says 'stored and checked'; the docs say 'hash and verify'. Other chunks of the same JWT page outrank that section, which is first at rank 7."}
+{"id": "q030", "cause": "judge-error", "note": "The answer says BackgroundTasks is for work that needs the same process and points to Celery; the judge wanted 'runs in the same process' stated outright."}
+{"id": "q034", "cause": "answer-split-across-chunks", "note": "The testing page is retrieved, but the chunk that says TestClient needs httpx and that tests start with test_ is not in the top 5."}
+{"id": "q035", "cause": "omits-key-fact", "note": "Correctly names APIRouter as the Blueprints equivalent but leaves out that it accepts the same options as FastAPI, although the chunk says so."}
+{"id": "q044", "cause": "multi-part-question", "note": "Three gold sections; 'install pydantic-settings' is not retrieved, so the answer tells the user to install python-dotenv instead."}
+{"id": "q045", "cause": "answer-split-across-chunks", "note": "The lru_cache section is retrieved only in part; the sentence that reading the file is slow sits in a chunk outside the top 5."}
+{"id": "q054", "cause": "vocabulary-gap", "note": "'Return HTML unless told otherwise' does not match 'default response class'; per-endpoint response_class chunks win, and the answer wrongly says no app-wide default exists."}
+{"id": "q056", "cause": "similar-page-outranks", "note": "The deployment/https page fills all 5 slots; HTTPSRedirectMiddleware in advanced/middleware is not in the top 20. Refused correctly given the context."}
+{"id": "q058", "cause": "vocabulary-gap", "note": "'Squeeze big json payloads' never meets 'GZip' or 'compress'; the middleware section is not in the top 20."}
+{"id": "q061", "cause": "multi-part-question", "note": "The forwarded-headers fix is retrieved and answered; the 'redirects then use the public https URL' requirement is not retrieved."}
+{"id": "q062", "cause": "answer-split-across-chunks", "note": "The answer gives --root-path /api/v1 correctly; the chunk explaining that root_path comes from the ASGI spec is not in the top 5."}
+{"id": "q063", "cause": "generator-adds-knowledge", "note": "The answer is right (dependency_overrides) but its snippet assumes the user's module and dependency names; minor, and arguably a strict judge."}
+{"id": "q070", "cause": "similar-page-outranks", "note": "'Swagger page' pulls docs-UI customisation pages; the sub-applications page is not in the top 20."}
+{"id": "q075", "cause": "similar-page-outranks", "note": "Stream-data and server-sent-events pages outrank StreamingResponse; the model then writes CSV code no passage shows."}
+{"id": "q077", "cause": "answer-split-across-chunks", "note": "The Docker base-image chunk retrieved explains why the image is no longer needed; the sentence that it is deprecated is in a neighbouring chunk."}
+{"id": "q079", "cause": "judge-error", "note": "The answer recommends exec-form CMD exactly as the docs do; 'your CMD is probably in shell form' is a fair inference the judge counted as unsupported."}
+{"id": "q081", "cause": "multi-part-question", "note": "The single-process 'previous steps' principle is retrieved; the Docker sections on separate containers versus a single container are not."}
+{"id": "q083", "cause": "similar-page-outranks", "note": "deployment/concepts chunks about workers outrank server-workers; the answer gets --workers from a Docker example but not fastapi run / uvicorn."}
+{"id": "q087", "cause": "omits-key-fact", "note": "Says a PATCH bump should not break code, but leaves out that below 1.0.0 MINOR releases can, though the same chunk says so."}
+{"id": "q095", "cause": "similar-page-outranks", "note": "behind-a-proxy chunks on path prefixes outrank the Docker TLS-termination section (rank 7); the model refuses."}
+{"id": "q100", "cause": "multi-part-question", "note": "Only async-page chunks are retrieved; the multiple-workers requirement is missing, so half the question goes unanswered."}
