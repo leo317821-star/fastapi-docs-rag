@@ -19,6 +19,19 @@ from rag.generate import GenerationError, MissingCredentialsError
 from rag.pipeline import RAG, RetrievalError
 
 STATIC = Path(__file__).parent / "static"
+CLAUDE_TIMEOUT_S = 60.0  # the SDK default is 10 minutes, far too long for a web request
+SECURITY_HEADERS = {
+    # every script and style is a same-origin file, so no 'unsafe-inline' is needed
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; "
+                               "connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; "
+                               "frame-ancestors 'none'",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+}
+
+
+def claude_client() -> anthropic.Anthropic:
+    return anthropic.Anthropic(timeout=CLAUDE_TIMEOUT_S, max_retries=2)
 
 
 class AskRequest(BaseModel):
@@ -34,7 +47,7 @@ def default_rag() -> RAG:
 
     from rag.retrieval import build_retriever
 
-    generator = Generator(anthropic.Anthropic(), model=settings.model, effort=settings.effort)
+    generator = Generator(claude_client(), model=settings.model, effort=settings.effort)
     embedder, store = Embedder(), PgStore(settings.database_url)
     retriever = build_retriever(settings.retriever, settings.rerank, embedder, store, settings.strategy)
     return RAG(embedder, store, generator, strategy=settings.strategy, k=settings.top_k,
@@ -75,6 +88,13 @@ def create_app(rag_factory: Callable[[], RAG] = default_rag) -> FastAPI:
         return (STATIC / "index.html").read_text(encoding="utf-8")
 
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+    @app.middleware("http")
+    async def security_headers(request, call_next):
+        response = await call_next(request)
+        response.headers.update(SECURITY_HEADERS)
+        return response
+
     return app
 
 

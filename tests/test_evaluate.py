@@ -2,8 +2,6 @@
 
 import json
 
-import pytest
-
 from conftest import FakeClaude
 from rag.chunking import Chunk
 from rag.evaluate import evaluate_item, run_eval

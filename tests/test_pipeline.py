@@ -2,7 +2,6 @@ import json
 
 import pytest
 
-from conftest import FakeClaude
 from rag.chunking import Chunk
 from rag.generate import Generator
 from rag.pipeline import RAG
